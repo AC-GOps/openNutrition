@@ -70,6 +70,44 @@ export function isTrainingDay(conf: DayTargetsConf, date: string, og?: { done: S
   return p !== undefined ? p !== 'rest' : false
 }
 
+/**
+ * Single days changed by hand (#91): an ISO date and what that day really was, whatever the
+ * schedule (fixed days or openGym) says. Only days that differ from the schedule are kept.
+ */
+export type DaySwaps = Record<string, 'train' | 'rest'>
+
+/** At most this many swapped days are kept (about a year); the oldest go first. */
+export const MAX_DAY_SWAPS = 366
+
+/**
+ * The day after a swap: a swapped day wins over the schedule, even over a workout openGym saw
+ * that day (a ten minute stretch you would rather not eat for). Without a schedule that knows
+ * training from rest (off, or "My own week") there is nothing to swap and the swap is ignored.
+ *
+ * The weekly balance does not move: the rest-day minus is still worked out from the schedule's
+ * training days per week, and no other day is changed. A day moved to another weekday keeps the
+ * week's total; an extra session adds its training bonus to the week, a skipped one takes it
+ * away. That is on purpose: you burned more (or less), and days already eaten never change
+ * their target after the fact.
+ */
+export function swappedDay(scheduled: boolean | null, swap: 'train' | 'rest' | undefined): boolean | null {
+  if (scheduled === null || swap === undefined) return scheduled
+  return swap === 'train'
+}
+
+/**
+ * Swap a day to training or rest, or put it back on the schedule (null). Asking for what the
+ * schedule already says clears the swap instead of storing a no-op.
+ */
+export function setDaySwap(swaps: DaySwaps | undefined, date: string, kind: 'train' | 'rest' | null, scheduled: boolean): DaySwaps {
+  const next: DaySwaps = {}
+  for (const [d, k] of Object.entries(swaps ?? {})) if (d !== date) next[d] = k
+  if (kind !== null && (kind === 'train') !== scheduled) next[date] = kind
+  const dates = Object.keys(next).sort()
+  for (const d of dates.slice(0, Math.max(0, dates.length - MAX_DAY_SWAPS))) delete next[d]
+  return next
+}
+
 /** The days remotePlan (modules/integration/opengym.ts) looks ahead. */
 export const PLAN_DAYS = 14
 
