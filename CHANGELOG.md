@@ -5,12 +5,20 @@ that section. Written for the people using the app: what changed for them, short
 
 ## Unreleased
 
-Mostly fixes from your reports, and better starting targets after a long review from a lifter in Discord. Thank you!
+Mostly fixes from your reports, better starting targets after a long review from a lifter in Discord, and a few of your ideas. Thank you!
+
+**New**
+- Plans changed? Tap the training or rest chip on Today to swap that one day; tap again and it follows the schedule. Works with fixed days and with openGym. (#91, idea and first version by @viswavishu, thanks!)
+- Add food shows what is left of the day (kcal, protein, carbs, fat) under the meal and date, so you no longer scroll back to the rings while logging. (Discord, thanks drakwen!)
+- Duplicate a recipe, from the recipe or from the Recipes list. (#86, thanks @Borgna02)
+- Supplement history rows have a one-tap repeat. (#88, thanks @Alex-Keyes)
+- Personal tokens can read what you pick: daily totals, the coach view (foods, notes, measurements, check-ins), or both. The summary API now has fibre per day and the fibre target. (Discord, thanks shaee5528!)
 
 **Changed**
 - Starting targets: the pace is a share of your body weight now (losing 0.25, 0.5 or 0.75 % a week, gaining 0.1, 0.15 or 0.25 %), so it fits a 50 kg and a 120 kg person alike and slows down as your weight changes. The activity factors are lower (they put lean people well over what they burn), fat starts at 0.8 g per kg and protein at 2 g per kg when gaining. The weekly check-in still corrects all of it from what you really eat and weigh. (Discord, thanks drakwen!)
 - Stats opens with what steers a diet: your weight with its trend, then how much you eat on average. Logged days, streak and the heatmap moved down. If you sorted Stats yourself, your order stays. (Discord, thanks drakwen!)
 - The supplement picks in the setup have fish oil and vitamin B6, most useful first. (Discord, thanks drakwen!)
+- Protein meals on Today no longer claim that spreading protein builds more; the dots just show how it's spread. (Discord, thanks drakwen!)
 
 **Fixed**
 - Self-hosted with Docker Compose: the `.env.example` said `AUTO_MIGRATE=false`, which overrides the image, so servers set up from it never migrated on start and 0.3.2 broke the diary ("column saved_meal_id does not exist"). It now says `true`, and a server whose database is behind says so in its log with the fix. **Already set up? Change `AUTO_MIGRATE=false` to `true` in your `.env` (or run `docker compose --profile tools run --rm tools npm run db:migrate`) and restart.** (Discord, thanks andi242, seals187 and zkssyth!)
@@ -19,7 +27,9 @@ Mostly fixes from your reports, and better starting targets after a long review 
 - Open Food Facts import: a product with one value per 100 g and the rest per serving keeps its energy and macros, a re-import without energy no longer wipes the numbers a product had, and a stray NUL character in the dump no longer stops the import. (#89, #83, thanks @OrlandoHVProg)
 - A nutrition label photo with values per serving and no weight for the serving (US labels in cups) fills the form and asks for the serving size, instead of "No nutrition table found". (Discord, thanks redoctober31983!)
 - iPhone: if the app ever ends up zoomed in, it goes back as soon as the keyboard closes or you return to the app. Today's header keeps its buttons on screen at the largest text size. (TestFlight)
-- Android: the Settings title and the meal and date pills on the add page are no longer cut by the status bar fill. (#79, thanks @KuanKan410)
+- Android: the Settings title and the meal and date pills on the add page are no longer cut by the status bar fill. (#79 and #106, thanks @KuanKan410 and @bridenspence-wq)
+- Android: on phones whose WebView reports no status bar, Today's title no longer sits under the clock. (Discord, thanks drakwen!)
+- Your own server: `docker stop` stops it at once and cleanly (the database is closed first) with exit code 0, instead of waiting 10 seconds and killing it. (Discord, thanks giannello!)
 - Chinese search finds names with rare Han characters too. (#78, thanks @KuanKan410)
 
 ## v0.3.2 (2026-12-08)
