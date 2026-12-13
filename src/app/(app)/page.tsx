@@ -39,6 +39,8 @@ import { moreNutrients, overviewColumns, overviewTiles, type OverviewTile, COMPA
 import { NUTRIENT_BY_CODE } from '@/lib/nutrients/registry'
 import { isLogged, newPlanId, plannedOn, weekdayOf, type MealPlanItem } from '@/lib/mealPlan'
 import { usePatchMe } from './settings/usePatchMe'
+import { markPeeked, peekDue, tourOpen, useTour } from '@/lib/client/tour'
+import { nudgeSideways } from '@/lib/client/peek'
 
 /** Undo a delete: the same food, amount, meal and day again (from the entry's own snapshot). */
 async function logAgain(e: Entry) {
@@ -101,6 +103,19 @@ export default function TodayPage() {
   const allDoses = (stack.data?.items ?? []).flatMap((i) => i.today.doses)
   const doses = stack.data ? { due: allDoses.length, taken: allDoses.filter((d) => d.taken).length } : undefined
   useSwipeNav(card, { onPrev: () => setDate(addDays(date, -1)), onNext: () => setDate(addDays(date, 1)), canNext: date < lastDay })
+  // the first time the overview is on screen it slides a little and back: it can be swiped (the
+  // tip above it says so at the same moment). Once per device, never during the tour or its question.
+  const tourUp = useTour() !== null
+  const hasDay = !!day.data
+  useEffect(() => {
+    if (!hasDay || tourUp || !peekDue('day')) return
+    const id = setTimeout(() => {
+      if (!tourOpen() && peekDue('day') && nudgeSideways(card.current)) markPeeked('day')
+    }, 900)
+    return () => clearTimeout(id)
+  }, [hasDay, tourUp])
+  // the one entry whose row peeks once to show it can be swiped
+  const firstEntry = day.data?.meals.flatMap((m) => m.entries).find((e) => !e.pending)?.id
   const [scope, setScope] = useState<'combined' | 'food'>('combined')
   const [editing, setEditing] = useState<Entry | null>(null)
   const [mealMenu, setMealMenu] = useState<string | null>(null)
@@ -225,7 +240,7 @@ export default function TodayPage() {
         {day.error && <ErrorBox error={day.error} onRetry={day.reload} t={t} stale={!!day.data} />}
 
         {/* overview: swipe sideways for the day before or after */}
-        <section className="card overview" ref={card} aria-labelledby="ov-h" aria-roledescription={t('dash.swipeHint')}>
+        <section className="card overview" ref={card} data-tour="overview" aria-labelledby="ov-h" aria-roledescription={t('dash.swipeHint')}>
           <h2 id="ov-h" className="flex justify-between items-center gap-2 min-h-[38px]">
             <span>{t('dash.overview')}</span>
             {hasSupplements && (
@@ -320,7 +335,7 @@ export default function TodayPage() {
                   {m.entries.length > 0 && m.subtotal.totals.protein !== undefined && ` · ${fmt.num(m.subtotal.totals.protein, 0)} g ${t('nutrient.protein')}`}
                 </div>
               </div>
-              <button className="iconbtn" onClick={() => setMealMenu(m.id)} aria-label={t('common.more')}>
+              <button className="iconbtn" onClick={() => setMealMenu(m.id)} aria-label={t('common.more')} data-tour="meal-more">
                 <Icon name="more" />
               </button>
               <Link href={`/add?date=${date}&meal=${m.id}`} className="iconbtn !bg-acc-soft !text-acc-ink" aria-label={t('dash.addTo', { meal: m.name })}>
@@ -354,7 +369,7 @@ export default function TodayPage() {
               )
             })()}
             {m.entries.map((e) => (
-              <SwipeRow key={e.id} onDelete={() => removeEntry(e)} onCopy={() => duplicateEntry(e)} deleteLabel={t('common.delete')} copyLabel={t('common.duplicate')}>
+              <SwipeRow key={e.id} peek={e.id === firstEntry ? 'entry' : undefined} onDelete={() => removeEntry(e)} onCopy={() => duplicateEntry(e)} deleteLabel={t('common.delete')} copyLabel={t('common.duplicate')}>
               <button className={'lrow tap' + (e.pending ? ' opacity-70' : '')} onClick={() => (e.pending ? toast(t('sync.pending')) : setEditing(e))}>
                 <span className="lrow-m">
                   <span className="lrow-t clamp2">{e.pending && <span className="pending-dot me-1" title={t('sync.pending')}><Icon name="clock2" label={t('sync.pending')} /></span>}{e.name}</span>
@@ -635,7 +650,7 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
   return (
     <>
       <div className={compact ? 'flex items-center gap-4' : 'flex items-center gap-6'}>
-        <button type="button" onClick={() => setExplain(true)} aria-label={t('rings.explainTitle')} className="flex-none press rounded-full">
+        <button type="button" onClick={() => setExplain(true)} aria-label={t('rings.explainTitle')} className="flex-none press rounded-full" data-tour="ov-rings">
           <ActivityRings
             size={128}
             rings={ringSpecs(conf, day)}
@@ -711,7 +726,7 @@ function WeekStrip({ date, today, onPick }: { date: string; today: string; onPic
   const later = addDays(date, 7) > lastDay ? lastDay : addDays(date, 7)
   useSwipeNav(strip, { onPrev: () => onPick(addDays(date, -7)), onNext: () => onPick(later), canNext: date < lastDay })
   return (
-    <div className="wk-strip" role="tablist" ref={strip}>
+    <div className="wk-strip" role="tablist" ref={strip} data-tour="week">
       {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((d) => {
         const day = r.data?.days.find((x) => x.date === d)
         return (
@@ -774,7 +789,7 @@ function SupplementsToday({ items, date }: { items?: StackItem[]; date: string }
   }
   return (
     <>
-      <div className="sec-t">
+      <div className="sec-t" data-tour="today-supps">
         <button type="button" className="h-ic press" aria-expanded={!folded} onClick={() => fold(!folded)}>
           <Icon name="pill" />{t('dash.supplementsToday')}
           <span className="num muted font-normal">{t('dash.suppCount', { taken: doses.filter((d) => d.taken).length, n: doses.length })}</span>
@@ -782,7 +797,7 @@ function SupplementsToday({ items, date }: { items?: StackItem[]; date: string }
         </button>
         <Link href="/supplements" className="hit text-acc-ink">{t('common.more')}</Link>
       </div>
-      {!folded && <section className="sect-b mb-3">
+      {!folded && <section className="sect-b mb-3" data-tour="today-supps-b">
         {groups.map(([time, list]) => {
           const open = list.filter((x) => !x.d.taken)
           return (

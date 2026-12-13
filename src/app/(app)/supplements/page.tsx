@@ -133,7 +133,7 @@ export default function SupplementsPage() {
       <Header
         title={t('supp.title')}
         sub={date === localISO() ? undefined : fmt.date(date)}
-        right={<button className="iconbtn !bg-acc-soft !text-acc-ink" onClick={() => { setFindMode('manage'); setFinding(true) }} aria-label={t('supp.find')}><Icon name="plus" /></button>}
+        right={<button data-tour="supp-add" className="iconbtn !bg-acc-soft !text-acc-ink" onClick={() => { setFindMode('manage'); setFinding(true) }} aria-label={t('supp.find')}><Icon name="plus" /></button>}
       />
       {stack.error && <ErrorBox error={stack.error} onRetry={stack.reload} t={t} stale={!!stack.data} />}
 
@@ -166,9 +166,9 @@ export default function SupplementsPage() {
       )}
       {items.length > 0 && <Tip id="swipe-supp" icon="pill">{t('tip.swipeSupp')}</Tip>}
       {items.length > 0 && (
-        <section className="sect-b mb-3">
-          {items.map((i) => (
-            <SwipeRow key={i.id} onCopy={() => take(i, i.today.doses.find((d) => !d.taken)?.time ?? null, i.schedule?.servings ?? 1)} copyIcon="check" copyLabel={t('supp.take')} onDelete={() => removeFromStack(i)} deleteIcon="minus" deleteLabel={t('supp.removeShort')}>
+        <section className="sect-b mb-3" data-tour="supp-stack">
+          {items.map((i, idx) => (
+            <SwipeRow key={i.id} peek={idx === 0 ? 'supp' : undefined} onCopy={() => take(i, i.today.doses.find((d) => !d.taken)?.time ?? null, i.schedule?.servings ?? 1)} copyIcon="check" copyLabel={t('supp.take')} onDelete={() => removeFromStack(i)} deleteIcon="minus" deleteLabel={t('supp.removeShort')}>
             <button className="lrow tap" onClick={() => openItem(i)}>
               <span className="lrow-i" style={{ '--tint': CAT_TINT[i.supplement.category] ?? 'var(--green)' } as React.CSSProperties}><Icon name="pill" /></span>
               <span className="lrow-m">

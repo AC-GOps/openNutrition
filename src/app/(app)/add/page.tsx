@@ -21,7 +21,7 @@ export default function AddPage() {
   return (
     <>
       <Header title={t('add.title')} back={{ label: t('common.back'), to: '/' }} />
-      <div className="fs-where -mt-2">
+      <div className="fs-where -mt-2" data-tour="add-where">
         <label className="pill-select">
           <Icon name={mealIcon(meal, user.settings.mealSlots.find((m) => m.id === meal)?.name)} />
           <span className="truncate">{user.settings.mealSlots.find((m) => m.id === meal)?.name ?? meal}</span>
@@ -63,7 +63,7 @@ function LeftOver({ date }: { date: string }) {
   add('fat', t('nutrient.fat').slice(0, 1), (v) => `${fmt.num(v, 0)} g`)
   if (!items.length) return null
   return (
-    <p className="add-left small" aria-live="polite">
+    <p className="add-left small" aria-live="polite" data-tour="add-left">
       <span className="muted">{t('add.left')}</span>
       {items.map((i) => (
         <span key={i.k} className={`num${i.left < 0 ? ' over' : ''}`}>

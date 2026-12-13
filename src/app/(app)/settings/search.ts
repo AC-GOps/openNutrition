@@ -40,6 +40,7 @@ export const SETTINGS_INDEX: SettingsEntry[] = [
   ...page('import', 'import.title', []),
   ...page('account', 'settings.account', ['auth.displayName', ['settings.passkeys', { local: 'never' }], ['device.row', { local: 'never' }], ['settings.sessions', { local: 'never' }], ['settings.password', { local: 'never' }], 'settings.delete', ['settings.invites', { admin: true, local: 'never' }]]),
   { href: '/welcome?from=settings', key: 'settings.rerunSetup' },
+  ...page('tutorials', 'tour.tutorials', ['tour.flow.tour', 'tour.flow.meal', 'tour.flow.recipe', 'tour.flow.supps']),
   { href: '/about', key: 'settings.about' },
 ]
 
