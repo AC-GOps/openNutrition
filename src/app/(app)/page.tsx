@@ -64,7 +64,7 @@ export default function TodayPage() {
   const asked = params.get('date') ?? today
   const date = asked > addDays(today, PLAN_DAYS) ? today : asked
   const day = useApi<Day>(`/api/v1/diary/${date}`)
-  const targets = useApi<{ current: Targets | null; day?: { training: boolean | null; delta: number } }>(`/api/v1/me/targets?date=${date}`)
+  const targets = useApi<{ current: Targets | null; day?: DayKind }>(`/api/v1/me/targets?date=${date}`)
   const stack = useApi<{ items: StackItem[] }>(`/api/v1/stack?date=${date}`)
   // the latest weigh-in up to this day: protein per meal (0.4 g/kg) and a session's rough cost
   const weights = useApi<{ items: { date: string; weightKg: number }[] }>(`/api/v1/body-weights?from=${addDays(date, -90)}&to=${date}`)
@@ -439,12 +439,7 @@ export default function TodayPage() {
         {planned && <Link href="/shopping" className="train-chip done"><Icon name="bag" /> {t('plan.shopping')}</Link>}
         {!hiddenToday.has('training') && <TrainingChip date={date} weightKg={lastKg} />}
         {date === today && <WeekPill today={today} />}
-        {targets.data?.day && targets.data.day.delta !== 0 && (
-          <span className={'train-chip' + ((targets.data.day.training ?? targets.data.day.delta > 0) ? ' done' : ' rest')}>
-            <Icon name={targets.data.day.training === null ? (targets.data.day.delta > 0 ? 'flame' : 'moon') : targets.data.day.training ? 'dumbbell' : 'moon'} />
-            {targets.data.day.training === null ? t(targets.data.day.delta > 0 ? 'dayT.pillHigh' : 'dayT.pillLow', { kcal: fmt.num(Math.abs(targets.data.day.delta)) }) : targets.data.day.training ? t('dayT.pillTrain', { kcal: fmt.num(targets.data.day.delta) }) : t('dayT.pillRest', { kcal: fmt.num(-targets.data.day.delta) })}
-          </span>
-        )}
+        {targets.data?.day && (targets.data.day.delta !== 0 || targets.data.day.swapped) && <DayKindChip date={date} day={targets.data.day} />}
       </div>
       <PlanDaySheet key={date} open={planOpen} onClose={() => setPlanOpen(false)} date={date} />
       {todayVisible(user.settings.today).map((id) => (
@@ -1030,6 +1025,49 @@ function CheckInPill({ today }: { today: string }) {
       <span>{t('checkin.ready')}</span>
       <Icon name="chevronRight" className="chev" />
     </Link>
+  )
+}
+
+/** What the day's targets are: training, rest, or (my own week) a high or low day. */
+type DayKind = { training: boolean | null; delta: number; swapped?: boolean }
+
+/**
+ * The training or rest chip. With fixed days or openGym it is a switch for this one day (#91):
+ * a tap makes it the other kind, a tap on a swapped day puts it back on the schedule.
+ */
+function DayKindChip({ date, day }: { date: string; day: DayKind }) {
+  const { t, fmt } = useApp()
+  const [busy, setBusy] = useState(false)
+  const high = day.training ?? day.delta > 0
+  const icon = day.training === null ? (high ? 'flame' : 'moon') : day.training ? 'dumbbell' : 'moon'
+  const text =
+    day.training === null
+      ? t(high ? 'dayT.pillHigh' : 'dayT.pillLow', { kcal: fmt.num(Math.abs(day.delta)) })
+      : day.training
+        ? t('dayT.pillTrain', { kcal: fmt.num(day.delta) })
+        : t('dayT.pillRest', { kcal: fmt.num(-day.delta) })
+  const cls = 'train-chip' + (high ? ' done' : ' rest')
+  if (day.training === null) return <span className={cls}><Icon name={icon} />{text}</span>
+  const hint = t(day.swapped ? 'dayT.swapBack' : day.training ? 'dayT.swapToRest' : 'dayT.swapToTrain')
+  async function swap() {
+    setBusy(true)
+    try {
+      const kind = day.swapped ? null : day.training ? 'rest' : 'train'
+      const r = await api<{ training: boolean; swapped: boolean }>('/api/v1/me/targets/swap', { method: 'PUT', body: { date, kind } })
+      invalidate('/api/v1/me/targets', '/api/v1/analytics/')
+      toast(t(!r.swapped ? 'dayT.swapUndone' : r.training ? 'dayT.swappedTrain' : 'dayT.swappedRest'))
+    } catch (e) {
+      toast(errorText(e, t), true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <button className={cls} onClick={() => void swap()} disabled={busy} aria-label={`${text} ${hint}`} title={hint}>
+      <Icon name={icon} />
+      {text}
+      {day.swapped && <Icon name="arrowsCycle" />}
+    </button>
   )
 }
 
