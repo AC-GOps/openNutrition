@@ -196,9 +196,11 @@ test('8. setup survey fills targets, meals and the supplement stack', async ({ b
   await expect(p.locator('.ov-stat').nth(1)).toContainText('/160')
   await expect(p.locator('section[aria-label="Pre-workout"]')).toBeVisible()
   await expect(p.getByText('Creatine').first()).toBeVisible()
-  // taking a supplement adds a fourth ring for the doses
-  await expect(p.locator('.ov-stat')).toHaveCount(4)
-  await expect(p.locator('.ov-stat').nth(3)).toContainText('0/1')
+  // taking a supplement adds a fourth ring for the doses; the compact card lists the four rings
+  // beside them and fat (no ring of its own) below
+  await expect(p.locator('.ov-side .ov-stat')).toHaveCount(4)
+  await expect(p.locator('.ov-side .ov-stat').nth(3)).toContainText('0/1')
+  await expect(p.locator('.ov-stats .ov-stat')).toHaveCount(1)
   await p.close()
 })
 

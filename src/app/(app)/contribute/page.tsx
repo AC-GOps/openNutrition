@@ -8,7 +8,7 @@ import { FoodSheet, sheetFoodFromFood, type SheetFood } from '@/components/FoodS
 import Icon from '@/components/Icon'
 import { Header, NumberInput, Segmented, toast, errorText } from '@/components/ui'
 import { api, ApiError, invalidate, useApi } from '@/lib/client/api'
-import { localISO } from '@/lib/client/format'
+import { goBack, localISO } from '@/lib/client/format'
 import type { Food } from '@/lib/client/types'
 import type { MessageKey } from '@/i18n'
 import { SODIUM_TO_SALT } from '@/lib/nutrients/units'
@@ -80,7 +80,8 @@ export default function ContributePage() {
       await api(`/api/v1/foods/${editId}`, { method: 'DELETE' })
       invalidate('/api/v1/foods', '/api/v1/favourites')
       toast(t('common.deleted'))
-      router.back()
+      // opened straight from a link there may be nothing to go back to: then Foods
+      goBack(router, '/foods')
     } catch (e) {
       toast(errorText(e, t), true)
     } finally {
@@ -151,7 +152,7 @@ export default function ContributePage() {
       if (editId) {
         invalidate('/api/v1/foods', '/api/v1/favourites')
         toast(t('common.saved'))
-        router.back()
+        goBack(router, '/foods')
       } else setCreated(sheetFoodFromFood(r.food))
     } catch (err) {
       const ae = err as ApiError

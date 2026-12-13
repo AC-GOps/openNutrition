@@ -22,7 +22,12 @@ Mostly fixes from your reports, better starting targets after a long review from
 - The supplement picks in the setup have fish oil and vitamin B6, most useful first. (Discord, thanks drakwen!)
 - Protein meals on Today no longer claim that spreading protein builds more; the dots just show how it's spread. (Discord, thanks drakwen!)
 
+**Faster**
+- The app downloads about half the JavaScript on start: each language is its own small file now, fetched when you use it, instead of all nine at once. Biggest difference on older phones. (Discord, thanks drakwen for "feels slow"!)
+- Today asks the server for less: the same data is fetched once even when two cards want it, and the days before and after load once the day on screen is there.
+
 **Fixed**
+- Editing or deleting your own product from a direct link no longer leaves the app afterwards; it goes to Foods.
 - Self-hosted with Docker Compose: the `.env.example` said `AUTO_MIGRATE=false`, which overrides the image, so servers set up from it never migrated on start and 0.3.2 broke the diary ("column saved_meal_id does not exist"). It now says `true`, and a server whose database is behind says so in its log with the fix. **Already set up? Change `AUTO_MIGRATE=false` to `true` in your `.env` (or run `docker compose --profile tools run --rm tools npm run db:migrate`) and restart.** (Discord, thanks andi242, seals187 and zkssyth!)
 - Targets you set from a past date now cover every day up to today, also the days that had later targets. The editor says how many it replaces. (#94, thanks @OrlandoHVProg)
 - Training-day targets that follow openGym switched off, because openGym leaves free days out of its plan and every listed day looked like training. Free days count as rest now. (#90, found and explained by @viswavishu, thanks!)
