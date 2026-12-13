@@ -155,7 +155,8 @@ if (typeof window !== 'undefined')
 
 /** Refetch every mounted path that starts with one of the prefixes; drop the others from the cache. */
 export function invalidate(...prefixes: string[]) {
-  for (const key of [...entries.keys()]) {
+  // a first answer still on its way counts too: it was asked before the change and would show the old state
+  for (const key of new Set([...entries.keys(), ...inflight.keys()])) {
     if (!prefixes.some((p) => key.startsWith(p))) continue
     if (mounted.get(key)) void fetchPath(key, true)
     else entries.delete(key)
