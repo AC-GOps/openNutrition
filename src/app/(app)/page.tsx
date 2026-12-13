@@ -35,6 +35,8 @@ import type { NutrientCode } from '@/lib/nutrients/registry'
 import { syncDayToHealth } from '@/lib/client/appleHealth'
 import { proteinFeedings, sessionKcal, usualStartMinutes } from '@/lib/training'
 import { todayHidden, todayVisible, type TodayCard } from '@/lib/todayLayout'
+import { moreNutrients, overviewColumns, overviewTiles, type OverviewTile } from '@/lib/overviewLayout'
+import { NUTRIENT_BY_CODE } from '@/lib/nutrients/registry'
 import { isLogged, newPlanId, plannedOn, weekdayOf, type MealPlanItem } from '@/lib/mealPlan'
 import { usePatchMe } from './settings/usePatchMe'
 
@@ -208,6 +210,7 @@ export default function TodayPage() {
   // Today's cards by id, drawn in the person's own order (Settings, Look & Today; lib/todayLayout.ts).
   // The default order is the one this screen always had. Getting started and What's new are not
   // cards of their own: they stay right under the overview.
+  const hiddenToday = todayHidden(user.settings.today)
   const blocks: Record<TodayCard, React.ReactNode> = {
     week: (
       <>
@@ -238,7 +241,7 @@ export default function TodayPage() {
             )}
           </h2>
           {!totals ? <Skeleton h={232} /> : <Overview totals={totals} targets={tg} doses={doses} water={day.data?.drinks.ml ?? 0} />}
-          {day.data && <ProteinMeals day={day.data} weightKg={lastKg} target={tg?.protein} date={date} />}
+          {day.data && !hiddenToday.has('pmeals') && <ProteinMeals day={day.data} weightKg={lastKg} target={tg?.protein} date={date} />}
           {!tg && totals && (
             <Link href="/settings/targets" className="btn tinted sm mt-3">
               <Icon name="target" /> {t('dash.setGoals')}
@@ -406,8 +409,6 @@ export default function TodayPage() {
     const ok = await copyText(text)
     toast(ok ? t('day.copied') : t('common.copyFailed'), !ok)
   }
-  const hiddenToday = todayHidden(user.settings.today)
-
   return (
     <>
       <header className="hdr">
@@ -555,7 +556,18 @@ function RingsExplained({ open, onClose, day }: { open: boolean; onClose: () => 
 }
 
 /** Limits rather than goals: going well past them is worth a colour. */
-const CEILING = new Set<NutrientCode>(['energy', 'carbohydrate', 'fat', 'sugars', 'sodium'])
+const CEILING = new Set<NutrientCode>(['energy', 'carbohydrate', 'fat', 'saturated_fat', 'sugars', 'sodium'])
+
+/** the colour of an extra overview tile (Settings, Today screen): its own, apart from the ring swatches people pick */
+const TILE_COLOR: Record<OverviewTile, string> = {
+  fat: 'var(--fat)',
+  fibre: ringColor('jade'),
+  water: ringColor('sky'),
+  sugars: ringColor('rose'),
+  saturated_fat: ringColor('amber'),
+  sodium: ringColor('slate'),
+  supplements: ringColor('violet'),
+}
 
 /**
  * Show "≥" only when a real share of the entries does not state the nutrient: one food without
@@ -579,9 +591,9 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
     targets: { energy: targets?.energy, protein: targets?.protein, carbohydrate: targets?.carbohydrate, fat: targets?.fat, fibre: targets?.fibre, water: targets?.water, supplements: doses?.due || undefined },
   }
   const [explain, setExplain] = useState(false)
-  const stat = (c: RingMetric, color: string) => {
-    const v = day.values[c]
-    const g = day.targets[c]
+  const stat = (c: RingMetric | OverviewTile, color: string) => {
+    const v = c in day.values ? day.values[c as RingMetric] : val(c as NutrientCode)
+    const g = c in day.targets ? day.targets[c as RingMetric] : (targets as Partial<Record<string, number>> | null)?.[c]
     if (c === 'supplements')
       return (
         <div key={c} className="ov-stat" style={{ '--c': color } as React.CSSProperties}>
@@ -599,7 +611,7 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
     const partial = isPartial(totals, c as NutrientCode)
     const over = !!g && v !== undefined && v > g * 1.1 && CEILING.has(c as NutrientCode)
     const n = (x: number) => (c === 'energy' ? fmt.energyNum(x) : fmt.num(x, 0))
-    const unit = c === 'energy' ? fmt.energyUnit : 'g'
+    const unit = c === 'energy' ? fmt.energyUnit : (NUTRIENT_BY_CODE[c as NutrientCode]?.unit ?? 'g')
     return (
       <div key={c} className="ov-stat" style={{ '--c': color } as React.CSSProperties}>
         <dt><Icon name={nutrientIcon(c)} /><span>{c === 'carbohydrate' ? <abbr title={t('nutrient.carbohydrate')} className="no-underline">{t('nutrient.carbohydrateShort')}</abbr> : t(`nutrient.${c}` as MessageKey)}</span></dt>
@@ -610,7 +622,10 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
       </div>
     )
   }
-  const minor: NutrientCode[] = ['fibre', 'sugars', ...(user.settings.showMicronutrients as NutrientCode[])]
+  // the person's extra tiles after the ring goals, and their own "More nutrients" list (#100); nothing chosen = as always
+  const tiles = overviewTiles(user.settings.overview, conf.map((r) => r.metric))
+  const grid = [...conf.map((r) => ({ metric: r.metric as RingMetric | OverviewTile, color: ringColor(r.color) })), ...tiles.map((m) => ({ metric: m, color: TILE_COLOR[m] }))]
+  const minor = moreNutrients(user.settings.overview, user.settings.showMicronutrients)
   return (
     <>
       <div className="flex items-center gap-6">
@@ -627,11 +642,11 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
           {totals.flags.energy === 'estimated' && <div className="est small mt-1">{t('food.estimated')}</div>}
         </div>
       </div>
-      <dl className="ov-stats" style={{ gridTemplateColumns: `repeat(${conf.length === 4 ? 2 : conf.length}, 1fr)` }}>
-        {conf.map((r) => stat(r.metric, ringColor(r.color)))}
+      <dl className="ov-stats" style={{ gridTemplateColumns: `repeat(${overviewColumns(grid.length)}, 1fr)` }}>
+        {grid.map((x) => stat(x.metric, x.color))}
       </dl>
       {isPartial(totals, 'energy') && <p className="small miss mt-2">{t('dash.partial', { value: fmt.energyNum(eaten ?? 0), n: totals.missing.energy ?? 0 })}</p>}
-      {!conf.some((r) => r.metric === 'fat') && (
+      {!grid.some((x) => x.metric === 'fat') && (
       <div className="mt-4">
         <div className="flex justify-between text-[0.9375rem] mb-1.5">
           <span>{t('nutrient.fat')}</span>
@@ -643,12 +658,13 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
         <Bar value={val('fat') ?? 0} max={targets?.fat ?? (val('fat') || 1)} color="var(--fat)" label={t('nutrient.fat')} />
       </div>
       )}
+      {minor.length > 0 && (
       <details className="mt-3" data-noswipe>
         <summary className="small muted cursor-pointer select-none">{t('dash.details')}</summary>
         <dl className="mt-2 text-[0.9375rem]">
           {minor.map((c) => {
             const v = val(c)
-            const g = c === 'fibre' || c === 'sugars' || c === 'sodium' ? targets?.[c] : undefined
+            const g = c === 'fibre' || c === 'sugars' || c === 'sodium' || c === 'protein' || c === 'carbohydrate' || c === 'fat' ? targets?.[c] : undefined
             return (
               <div key={c} className="flex justify-between py-1.5 hair">
                 <dt className="flex items-center gap-2"><Icon name={nutrientIcon(c)} className="dim" />{t(`nutrient.${c}` as MessageKey)}</dt>
@@ -668,6 +684,7 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
           })}
         </dl>
       </details>
+      )}
       <RingsExplained open={explain} onClose={() => setExplain(false)} day={day} />
     </>
   )

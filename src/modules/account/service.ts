@@ -4,6 +4,7 @@ import { cleanToday } from '@/lib/todayLayout'
 import { cleanPlan, MAX_PLAN } from '@/lib/mealPlan'
 import { offCountryTag } from '@/lib/offCountry'
 import { cleanStats } from '@/lib/statsLayout'
+import { cleanOverview } from '@/lib/overviewLayout'
 import path from 'node:path'
 import { and, count, eq, gt, inArray, lte } from 'drizzle-orm'
 import { z } from 'zod'
@@ -204,6 +205,12 @@ export const updateMeSchema = z.object({
       today: z
         .object({ order: z.array(z.string().max(24)).max(24), hidden: z.array(z.string().max(24)).max(24) })
         .transform((v) => cleanToday(v))
+        .nullable()
+        .optional(),
+      /** Today's overview card (#100): extra tiles and the "More nutrients" list; junk dropped, null (or nothing changed) = the default */
+      overview: z
+        .object({ tiles: z.array(z.string().max(40)).max(24), more: z.array(z.string().max(40)).max(120).optional() })
+        .transform((v) => cleanOverview(v))
         .nullable()
         .optional(),
       /** Stats cards (#47): same shape and rules as today */
