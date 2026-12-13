@@ -24,6 +24,8 @@ export interface User {
     seenNews?: string
     accent?: string
     today?: { order: string[]; hidden: string[] } | null
+    /** lib/overviewLayout.ts */
+    overview?: { tiles: string[]; more?: string[] } | null
     stats?: { order: string[]; hidden: string[] } | null
     offCountry?: string | null
     mealPlan?: { id: string; mealId: string; slot: string; days: number[] }[]
