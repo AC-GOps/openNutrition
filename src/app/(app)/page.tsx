@@ -35,7 +35,7 @@ import type { NutrientCode } from '@/lib/nutrients/registry'
 import { syncDayToHealth } from '@/lib/client/appleHealth'
 import { proteinFeedings, sessionKcal, usualStartMinutes } from '@/lib/training'
 import { todayHidden, todayVisible, type TodayCard } from '@/lib/todayLayout'
-import { moreNutrients, overviewColumns, overviewTiles, type OverviewTile, COMPACT_ROWS } from '@/lib/overviewLayout'
+import { moreNutrients, overviewColumns, overviewTiles, type OverviewTile, COMPACT_ROWS, isCompact } from '@/lib/overviewLayout'
 import { NUTRIENT_BY_CODE } from '@/lib/nutrients/registry'
 import { isLogged, newPlanId, plannedOn, weekdayOf, type MealPlanItem } from '@/lib/mealPlan'
 import { usePatchMe } from './settings/usePatchMe'
@@ -627,7 +627,7 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
   const grid = [...conf.map((r) => ({ metric: r.metric as RingMetric | OverviewTile, color: ringColor(r.color) })), ...tiles.map((m) => ({ metric: m, color: TILE_COLOR[m] }))]
   const minor = moreNutrients(user.settings.overview, user.settings.showMicronutrients)
   // compact (drakwen): the goals sit next to the rings, fat with them, the rest in the grid below
-  const compact = !!user.settings.overview?.compact
+  const compact = isCompact(user.settings.overview)
   const all = compact && !grid.some((x) => x.metric === 'fat') ? [...grid, { metric: 'fat' as const, color: 'var(--fat)' }] : grid
   const side = compact ? all.slice(0, COMPACT_ROWS) : []
   const below = compact ? all.slice(COMPACT_ROWS) : grid

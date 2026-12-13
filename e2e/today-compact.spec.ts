@@ -1,4 +1,4 @@
-// Today made shorter (drakwen): goals next to the rings when compact is on, and the supplements
+// Today made shorter (drakwen): goals next to the rings (the default; can be switched off), and the supplements
 // card folds to one line, remembered on the device.
 import { expect, test } from '@playwright/test'
 
@@ -16,13 +16,15 @@ test('compact overview and a foldable supplements card', async ({ page }) => {
   const all = [0, 1, 2, 3, 4, 5, 6]
   await page.request.post('/api/v1/stack', { data: { supplementId: (await sup.json()).supplement.id, schedule: { times: ['08:00', '20:00'], days: all, servings: 1 } } })
 
-  // the usual card first: goals in the grid under the rings
+  // switched off: the goals in the grid under the rings, as before 0.3.3
+  expect((await page.request.patch('/api/v1/me', { data: { settings: { overview: { tiles: [], compact: false } } } })).ok()).toBe(true)
   await page.goto('/')
   await expect(page.locator('.ov-stats .ov-stat')).toHaveCount(3)
   await expect(page.locator('.ov-side')).toHaveCount(0)
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/today-usual.png` })
 
-  // compact: energy, protein, carbs and fat beside the rings, no grid and no fat bar below
-  expect((await page.request.patch('/api/v1/me', { data: { settings: { overview: { tiles: [], compact: true } } } })).ok()).toBe(true)
+  // compact, the default: energy, protein, carbs and fat beside the rings, no grid and no fat bar below
+  expect((await page.request.patch('/api/v1/me', { data: { settings: { overview: null } } })).ok()).toBe(true)
   await page.goto('/')
   await expect(page.locator('.ov-side .ov-stat')).toHaveCount(4)
   await expect(page.locator('.ov-stats')).toHaveCount(0)

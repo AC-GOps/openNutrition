@@ -20,8 +20,9 @@ export interface OverviewConf {
   tiles: OverviewTile[]
   /** absent = the usual list */
   more?: NutrientCode[]
-  /** the goals sit next to the rings instead of under them: the card is about a third shorter */
-  compact?: boolean
+  /** false = the goals in a grid under the rings (the layout before 0.3.3); absent = compact,
+   *  the goals next to the rings, about a third shorter (the default since 0.3.3, drakwen) */
+  compact?: false
 }
 
 /** what may be stored: checked before use */
@@ -58,8 +59,8 @@ export function cleanOverview(conf: StoredOverview): OverviewConf | null {
   const tiles = uniq(conf.tiles, isTile, MAX_TILES)
   const out: OverviewConf = { tiles }
   if (Array.isArray(conf.more)) out.more = uniq(conf.more, isMoreCode, MAX_MORE)
-  if (conf.compact === true) out.compact = true
-  return !tiles.length && !out.more && !out.compact ? null : out
+  if (conf.compact === false) out.compact = false
+  return !tiles.length && !out.more && out.compact === undefined ? null : out
 }
 
 /** Whether nothing is changed (then Reset has nothing to do). */
@@ -83,3 +84,6 @@ export const overviewColumns = (n: number) => (n <= 3 ? Math.max(1, n) : 2)
 
 /** in the compact card: how many goals fit next to the rings; the rest go in the grid below */
 export const COMPACT_ROWS = 4
+
+/** compact unless the person switched it off */
+export const isCompact = (conf: StoredOverview) => conf?.compact !== false

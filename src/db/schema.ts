@@ -75,7 +75,7 @@ export interface UserSettings {
   /** Today's cards (lib/todayLayout.ts): the order and what is switched off; absent or null = the default */
   today?: { order: string[]; hidden: string[] } | null
   /** Today's overview card (lib/overviewLayout.ts): extra tiles and the "More nutrients" list; absent or null = the default */
-  overview?: { tiles: string[]; more?: string[]; compact?: boolean } | null
+  overview?: { tiles: string[]; more?: string[]; compact?: false } | null
   /** Stats cards (lib/statsLayout.ts), like today */
   stats?: { order: string[]; hidden: string[] } | null
   /** Open Food Facts country (ISO code) a search can stay in */

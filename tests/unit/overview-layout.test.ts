@@ -1,7 +1,7 @@
 // The Today overview card (#100): extra tiles and the "More nutrients" list are never trusted, and
 // nothing saved is exactly the card as it always was.
 import { describe, expect, it } from 'vitest'
-import { MAX_MORE, MAX_TILES, cleanOverview, defaultMore, isDefaultOverview, moreNutrients, moveItem, overviewColumns, overviewTiles } from '@/lib/overviewLayout'
+import { isCompact, MAX_MORE, MAX_TILES, cleanOverview, defaultMore, isDefaultOverview, moreNutrients, moveItem, overviewColumns, overviewTiles } from '@/lib/overviewLayout'
 import { DEFAULT_SETTINGS, updateMeSchema } from '@/modules/account/service'
 import { todayHidden } from '@/lib/todayLayout'
 
@@ -64,10 +64,12 @@ describe('saving', () => {
     expect(cleanOverview({ tiles: ['nope'] })).toBeNull()
     expect(cleanOverview({ tiles: ['water', 'fibre', 'water'] })).toEqual({ tiles: ['water', 'fibre'] })
     expect(cleanOverview({ tiles: [], more: ['iron', 'energy'] })).toEqual({ tiles: [], more: ['iron'] })
-    // compact keeps the value only when it is really true; false alone is the default again
-    expect(cleanOverview({ tiles: [], compact: true })).toEqual({ tiles: [], compact: true })
-    expect(cleanOverview({ tiles: [], compact: false })).toBeNull()
-    expect(cleanOverview({ tiles: [], compact: 'yes' })).toBeNull()
+    // compact is the default: only switching it off is stored
+    expect(cleanOverview({ tiles: [], compact: false })).toEqual({ tiles: [], compact: false })
+    expect(cleanOverview({ tiles: [], compact: true })).toBeNull()
+    expect(cleanOverview({ tiles: [], compact: 'no' })).toBeNull()
+    expect(isCompact(null)).toBe(true)
+    expect(isCompact({ tiles: [], compact: false })).toBe(false)
   })
   it('the account schema runs the same cleaning, and null goes back to the default', () => {
     const p = (overview: unknown) => updateMeSchema.parse({ settings: { overview } }).settings?.overview
