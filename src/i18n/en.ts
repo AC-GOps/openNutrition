@@ -183,6 +183,8 @@ const en = {
   'meal.copiedTo': 'Copied to {n} days. Meal prep sorted.',
 
   'add.title': 'Add food',
+
+  'add.left': "Left",
   'add.to': 'to {meal}',
   'add.searchPlaceholder': 'Search foods and brands',
   'add.tab.search': 'Search',

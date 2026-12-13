@@ -184,6 +184,8 @@ const fr: Record<MessageKey, string> = {
   'meal.copiedTo': 'Copié sur {n} jours. Le batch cooking est réglé.',
 
   'add.title': 'Ajouter un aliment',
+
+  'add.left': "Reste",
   'add.to': 'à {meal}',
   'add.searchPlaceholder': 'Chercher aliments et marques',
   'add.tab.search': 'Recherche',

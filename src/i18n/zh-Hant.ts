@@ -179,6 +179,7 @@ const zhHant: Record<MessageKey, string> = {
   'meal.copyToGo': '複製到 {n} 天',
   'meal.copiedTo': '已複製到 {n} 天。備餐搞定。',
   'add.title': '新增食物',
+  'add.left': "剩餘",
   'add.to': '到{meal}',
   'add.searchPlaceholder': '搜尋食物和品牌',
   'add.tab.search': '搜尋',

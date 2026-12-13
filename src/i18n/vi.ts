@@ -185,6 +185,8 @@ const vi: Record<MessageKey, string> = {
   'meal.copiedTo': 'Đã sao chép sang {n} ngày. Chuẩn bị bữa ăn xong xuôi.',
 
   'add.title': 'Thêm thực phẩm',
+
+  'add.left': "Còn lại",
   'add.to': 'vào {meal}',
   'add.searchPlaceholder': 'Tìm thực phẩm và thương hiệu',
   'add.tab.search': 'Tìm kiếm',

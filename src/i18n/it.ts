@@ -184,6 +184,8 @@ const it: Record<MessageKey, string> = {
   'meal.copiedTo': 'Copiato su {n} giorni. Meal prep fatto.',
 
   'add.title': 'Aggiungi cibo',
+
+  'add.left': "Restano",
   'add.to': 'a {meal}',
   'add.searchPlaceholder': 'Cerca cibi e marche',
   'add.tab.search': 'Cerca',
