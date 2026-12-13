@@ -1332,7 +1332,7 @@ const de: Record<MessageKey, string> = {
   'lift.hipThrust': "Hip Thrust",
   'pmeals.title': "Protein-Mahlzeiten",
   'pmeals.count': "{n} von {goal}",
-  'pmeals.per': "Eine Mahlzeit zählt ab {g} g. Über den Tag verteilt bringt Protein mehr als ein grosses Abendessen.",
+  'pmeals.per': "Eine Mahlzeit ab {g} g Protein bekommt einen Punkt. Zeigt nur, wie es sich verteilt, keine Regel.",
   'pmeals.lift': "Trainingstag: eine davon bald nach dem Training.",
   'train.kcal': "etwa {kcal}",
   'train.kcalTitle': "Grobe Kosten der Einheit. Sie stecken schon in deinem Verbrauch und kommen nicht aufs Ziel obendrauf.",

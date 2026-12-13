@@ -1332,7 +1332,7 @@ const it: Record<MessageKey, string> = {
   'lift.hipThrust': "Hip thrust",
   'pmeals.title': "Pasti proteici",
   'pmeals.count': "{n} su {goal}",
-  'pmeals.per': "Un pasto conta da {g} g. Distribuite nella giornata, le proteine costruiscono più di una cena abbondante.",
+  'pmeals.per': "Un pasto con almeno {g} g di proteine vale un punto. Mostra solo come si distribuiscono, non è una regola.",
   'pmeals.lift': "Giorno di allenamento: uno di questi poco dopo la sessione.",
   'train.kcal': "circa {kcal}",
   'train.kcalTitle': "Costo approssimativo della sessione. È già parte di ciò che bruci, quindi non si aggiunge all'obiettivo.",

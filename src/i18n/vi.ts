@@ -1292,7 +1292,7 @@ const vi: Record<MessageKey, string> = {
   'lift.hipThrust': "Hip thrust",
   'pmeals.title': "Bữa ăn giàu đạm",
   'pmeals.count': "{n} trên {goal}",
-  'pmeals.per': "Một bữa được tính từ {g} g. Chia đều trong ngày, đạm xây cơ tốt hơn một bữa tối thật lớn.",
+  'pmeals.per': "Bữa có từ {g} g đạm trở lên được một chấm. Chỉ để xem đạm chia ra sao, không phải quy tắc.",
   'pmeals.lift': "Ngày tập tạ: để một bữa trong số đó ngay sau buổi tập.",
   'train.kcal': "khoảng {kcal}",
   'train.kcalTitle': "Mức tiêu hao ước chừng của buổi tập. Nó đã nằm trong phần bạn đốt, nên không được cộng vào mục tiêu.",

@@ -1337,7 +1337,7 @@ const zh: Record<MessageKey, string> = {
   'lift.hipThrust': '臀推',
   'pmeals.title': '蛋白质餐',
   'pmeals.count': '{n} / {goal}',
-  'pmeals.per': '一餐从 {g} g 起算。把蛋白质分散到一天里，比一顿吃很多效果更好。',
+  'pmeals.per': "蛋白质达到 {g} g 的一餐记一个点。只是看看分布情况，并不是规定。",
   'pmeals.lift': '训练日：让其中一餐安排在训练后不久。',
   'train.kcal': '约 {kcal}',
   'train.kcalTitle': '这次训练的粗略消耗。它已经包含在你总消耗里，所以不会加到目标上。',

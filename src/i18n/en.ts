@@ -1331,7 +1331,7 @@ const en = {
   'lift.hipThrust': "Hip thrust",
   'pmeals.title': "Protein meals",
   'pmeals.count': "{n} of {goal}",
-  'pmeals.per': "A meal counts from {g} g. Spread over the day, protein builds more than one big dinner.",
+  'pmeals.per': "A meal with {g} g of protein or more gets a dot. A way to see how it's spread, not a rule.",
   'pmeals.lift': "Lift day: make one of them soon after training.",
   'train.kcal': "about {kcal}",
   'train.kcalTitle': "Rough cost of the session. It is already part of what you burn, so it is not added to your target.",
