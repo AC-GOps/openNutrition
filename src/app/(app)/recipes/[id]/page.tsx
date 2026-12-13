@@ -179,8 +179,8 @@ function Editor({ recipe, copyOf = null, meal }: { recipe: RecipeDto | null; cop
       <Header title={recipe ? recipe.name : t('recipe.new')} back={{ label: t('common.back'), to: '/' }} />
       <div className="card">
         <label className="lbl" htmlFor="r-name">{t('recipe.name')}</label>
-        <input id="r-name" className="field on2 mb-3" value={name} onChange={(e) => setName(e.target.value)} />
-        <div className="form-grid">
+        <input id="r-name" data-tour="recipe-name" className="field on2 mb-3" value={name} onChange={(e) => setName(e.target.value)} />
+        <div className="form-grid" data-tour="recipe-servings">
           <div>
             <label className="lbl" htmlFor="r-serv">{t('recipe.servings')}</label>
             <NumberInput id="r-serv" className="field on2" value={servings} onChange={setServings} />
@@ -206,7 +206,7 @@ function Editor({ recipe, copyOf = null, meal }: { recipe: RecipeDto | null; cop
       )}
 
       {!recipe && !meal && (
-        <section className="card">
+        <section className="card" data-tour="recipe-link">
           <label className="lbl" htmlFor="r-link">{t('recipe.fromLink')}</label>
           <div className="flex gap-2">
             <textarea id="r-link" className="field on2 flex-1 min-w-0" rows={link.includes('\n') ? 5 : 1} placeholder={t('recipe.linkOrList')} value={link} onChange={(e) => setLink(e.target.value)} />
@@ -234,7 +234,7 @@ function Editor({ recipe, copyOf = null, meal }: { recipe: RecipeDto | null; cop
             </div>
           </div>
         ))}
-        <button className="lrow tap text-acc-ink" onClick={() => setPicking(true)}><Icon name="plusCircle" /> <span className="lrow-t">{t('recipe.addIngredient')}</span></button>
+        <button className="lrow tap text-acc-ink" data-tour="recipe-add" onClick={() => setPicking(true)}><Icon name="plusCircle" /> <span className="lrow-t">{t('recipe.addIngredient')}</span></button>
       </section>
       {unplaced.length > 0 && (
         <>
@@ -264,7 +264,7 @@ function Editor({ recipe, copyOf = null, meal }: { recipe: RecipeDto | null; cop
       )}
       {!ings.length && <p className="small muted mb-3">{t('recipe.empty')}</p>}
 
-      <button className="btn primary mb-2" onClick={save} disabled={busy || !name.trim() || !servings || !ings.some((i) => i.amount)}>{t('common.save')}</button>
+      <button className="btn primary mb-2" data-tour="recipe-save" onClick={save} disabled={busy || !name.trim() || !servings || !ings.some((i) => i.amount)}>{t('common.save')}</button>
       {recipe && <button className="btn mb-2" onClick={() => router.push(`/recipes/new?copy=${recipe.id}`)}><Icon name="copy" /> {t('common.duplicate')}</button>}
       {recipe && <button className="btn danger" onClick={remove}><Icon name="trash" /> {t('common.delete')}</button>}
       <FoodPicker open={picking} onClose={() => { setPicking(false); setPlacing(null) }} onPick={add} initialQuery={placing?.query ?? ''} scan />

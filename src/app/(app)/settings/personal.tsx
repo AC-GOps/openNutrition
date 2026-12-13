@@ -78,7 +78,7 @@ export function LookPage() {
 
       <DisplaySection />
 
-      <Section>
+      <Section tour="look-today">
         <SettingsLink id="today" value={t('today.custom.count', { n: shown, of: listed.length })} />
         <SettingsLink id="stats" value={t('today.custom.count', { n: statsShown, of: STATS_CARDS.length })} />
       </Section>

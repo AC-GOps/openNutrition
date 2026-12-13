@@ -9,6 +9,7 @@ import { SwipeRow } from '@/components/SwipeRow'
 import { ImportPage } from './ImportPage'
 import { Invites } from './Invites'
 import { UpdatesPage } from './Updates'
+import { TutorialsPage } from './Tutorials'
 import { IS_LOCAL } from '@/lib/client/local'
 import { saveFromApi } from '@/lib/client/saveFile'
 import { PhoneBackup } from './PhoneBackup'
@@ -49,6 +50,8 @@ export const PAGES = {
   account: { title: 'settings.account', icon: 'person', tint: 'var(--grey)' },
   // only reachable from the app section of the settings root (the Android app)
   updates: { title: 'update.title', icon: 'download', tint: 'var(--blue)' },
+  // the app tour and the tutorials, run again (components/Tour.tsx)
+  tutorials: { title: 'tour.tutorials', icon: 'bookmark', tint: 'var(--purple)' },
 } as const satisfies Record<string, { title: MessageKey; icon: string; tint: string; parent?: string }>
 export type PageId = keyof typeof PAGES
 
@@ -86,6 +89,8 @@ export function SettingsPageBody({ page }: { page: PageId }) {
       return <AccountPage />
     case 'updates':
       return <UpdatesPage />
+    case 'tutorials':
+      return <TutorialsPage />
   }
 }
 

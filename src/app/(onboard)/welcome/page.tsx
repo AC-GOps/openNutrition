@@ -3,6 +3,7 @@
 // supplements) that set targets, meals and the supplement stack in one go. Every step can be
 // skipped, the computed targets can be edited before saving, and the survey can be run again
 // from Settings (then only the target questions, when opened from the targets page).
+import { markSetupDone } from '@/lib/client/tour'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ActivityRings } from '@/components/ActivityRings'
@@ -471,7 +472,8 @@ export default function WelcomePage() {
       <div className="wz-foot">
         {step === 'done' ? (
           <>
-            <button className="btn primary" onClick={() => router.replace('/')}>{t('welcome.start')}</button>
+            {/* a first setup done: Today offers the app tour once (lib/client/tour.ts) */}
+            <button className="btn primary" onClick={() => { if (!fromSettings) markSetupDone(); router.replace('/') }}>{t('welcome.start')}</button>
             <button className="btn plain mt-1" onClick={() => router.replace('/settings/import')}>{t('welcome.import')}</button>
           </>
         ) : step === 'supps' ? (
