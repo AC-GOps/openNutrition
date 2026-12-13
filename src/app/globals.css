@@ -69,8 +69,10 @@
   --r-sm: 8px; --r: 12px; --r-lg: 16px; --r-xl: 22px; --r-card: 14px;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --fast: 140ms; --med: 220ms;
-  --sab: env(safe-area-inset-bottom, 0px);
-  --sat: env(safe-area-inset-top, 0px);
+  /* Capacitor 8 (SystemBars) also writes the insets as --safe-area-inset-*; some Android WebViews draw
+     under the status bar but report env() as 0, so take whichever is larger */
+  --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
   /* the sticky search's status-bar fill and the z-index that must sit above it; the e2e reads both */
   --search-fill-gap: 4px;
   --z-above-search: 7;
