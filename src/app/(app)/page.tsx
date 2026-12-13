@@ -83,8 +83,9 @@ export default function TodayPage() {
       (e: Error) => toast(e.message, true),
     )
   }, [shortcutMl, t, fmt])
-  // neighbours preloaded, so a swipe lands on a filled card
-  const prev = useApi<Day>(`/api/v1/diary/${addDays(date, -1)}`)
+  // neighbours preloaded, so a swipe lands on a filled card; asked for once the day itself is
+  // there, so they never hold up the card on screen
+  const prev = useApi<Day>(day.data ? `/api/v1/diary/${addDays(date, -1)}` : null)
   const prevMeals = prev.data?.meals.reduce((a, m) => a + m.entries.length, 0) ?? 0
   // the iPhone app with Apple Health switched on: the day shown (and the one before, often edited
   // the morning after) go there whenever they change; does nothing anywhere else
@@ -95,7 +96,7 @@ export default function TodayPage() {
     if (prev.data) void syncDayToHealth(prev.data)
   }, [prev.data])
   const lastDay = addDays(today, PLAN_DAYS)
-  useApi<Day>(date < lastDay ? `/api/v1/diary/${addDays(date, 1)}` : null)
+  useApi<Day>(day.data && date < lastDay ? `/api/v1/diary/${addDays(date, 1)}` : null)
   const card = useRef<HTMLDivElement>(null)
   const allDoses = (stack.data?.items ?? []).flatMap((i) => i.today.doses)
   const doses = stack.data ? { due: allDoses.length, taken: allDoses.filter((d) => d.taken).length } : undefined
