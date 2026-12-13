@@ -8,6 +8,8 @@ that section. Written for the people using the app: what changed for them, short
 Mostly fixes from your reports, better starting targets after a long review from a lifter in Discord, and a few of your ideas. Thank you!
 
 **New**
+- A short app tour, offered once after the setup: 12 stops on the real screens, from the rings to Look & Today. Plus three tutorials (log your first meal, make a recipe, set up supplements), all again from Settings, Tutorials. Nothing is logged by the tour itself, and nothing leaves your phone.
+- Swipeable things show it once: the first diary entry, food or supplement row slides a little and springs back, and the overview nudges sideways. Not with reduced motion.
 - Plans changed? Tap the training or rest chip on Today to swap that one day; tap again and it follows the schedule. Works with fixed days and with openGym. (#91, idea and first version by @viswavishu, thanks!)
 - Add food shows what is left of the day (kcal, protein, carbs, fat) under the meal and date, so you no longer scroll back to the rings while logging. (Discord, thanks drakwen!)
 - Today's overview is yours: put up to 4 more tiles next to the rings (fibre, water, fat, sugars, sodium...), choose which nutrients open under More nutrients and in what order, and switch off the protein-meal dots (Settings, Look & Today, Today screen). Nothing changes until you do. (#100, thanks @Gitoffomalawn, and drakwen on Discord)
