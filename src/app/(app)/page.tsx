@@ -35,7 +35,7 @@ import type { NutrientCode } from '@/lib/nutrients/registry'
 import { syncDayToHealth } from '@/lib/client/appleHealth'
 import { proteinFeedings, sessionKcal, usualStartMinutes } from '@/lib/training'
 import { todayHidden, todayVisible, type TodayCard } from '@/lib/todayLayout'
-import { moreNutrients, overviewColumns, overviewTiles, type OverviewTile } from '@/lib/overviewLayout'
+import { moreNutrients, overviewColumns, overviewTiles, type OverviewTile, COMPACT_ROWS } from '@/lib/overviewLayout'
 import { NUTRIENT_BY_CODE } from '@/lib/nutrients/registry'
 import { isLogged, newPlanId, plannedOn, weekdayOf, type MealPlanItem } from '@/lib/mealPlan'
 import { usePatchMe } from './settings/usePatchMe'
@@ -626,9 +626,14 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
   const tiles = overviewTiles(user.settings.overview, conf.map((r) => r.metric))
   const grid = [...conf.map((r) => ({ metric: r.metric as RingMetric | OverviewTile, color: ringColor(r.color) })), ...tiles.map((m) => ({ metric: m, color: TILE_COLOR[m] }))]
   const minor = moreNutrients(user.settings.overview, user.settings.showMicronutrients)
+  // compact (drakwen): the goals sit next to the rings, fat with them, the rest in the grid below
+  const compact = !!user.settings.overview?.compact
+  const all = compact && !grid.some((x) => x.metric === 'fat') ? [...grid, { metric: 'fat' as const, color: 'var(--fat)' }] : grid
+  const side = compact ? all.slice(0, COMPACT_ROWS) : []
+  const below = compact ? all.slice(COMPACT_ROWS) : grid
   return (
     <>
-      <div className="flex items-center gap-6">
+      <div className={compact ? 'flex items-center gap-4' : 'flex items-center gap-6'}>
         <button type="button" onClick={() => setExplain(true)} aria-label={t('rings.explainTitle')} className="flex-none press rounded-full">
           <ActivityRings
             size={128}
@@ -640,13 +645,16 @@ function Overview({ totals, targets, doses, water }: { totals: Totals; targets: 
           <div className="ov-big num">{remaining !== null ? fmt.energyNum(Math.abs(remaining)) : eaten !== undefined ? fmt.energyNum(eaten) : '?'}</div>
           <div className="small muted">{remaining !== null ? `${fmt.energyUnit} ${remaining >= 0 ? t('dash.remaining') : t('dash.over')}` : `${fmt.energyUnit} ${t('dash.consumed')}`}</div>
           {totals.flags.energy === 'estimated' && <div className="est small mt-1">{t('food.estimated')}</div>}
+          {side.length > 0 && <dl className="ov-side">{side.map((x) => stat(x.metric, x.color))}</dl>}
         </div>
       </div>
-      <dl className="ov-stats" style={{ gridTemplateColumns: `repeat(${overviewColumns(grid.length)}, 1fr)` }}>
-        {grid.map((x) => stat(x.metric, x.color))}
-      </dl>
+      {below.length > 0 && (
+        <dl className="ov-stats" style={{ gridTemplateColumns: `repeat(${overviewColumns(below.length)}, 1fr)` }}>
+          {below.map((x) => stat(x.metric, x.color))}
+        </dl>
+      )}
       {isPartial(totals, 'energy') && <p className="small miss mt-2">{t('dash.partial', { value: fmt.energyNum(eaten ?? 0), n: totals.missing.energy ?? 0 })}</p>}
-      {!grid.some((x) => x.metric === 'fat') && (
+      {!all.some((x) => x.metric === 'fat') && (
       <div className="mt-4">
         <div className="flex justify-between text-[0.9375rem] mb-1.5">
           <span>{t('nutrient.fat')}</span>
@@ -730,10 +738,19 @@ function WeekStrip({ date, today, onPick }: { date: string; today: string; onPic
 
 function SupplementsToday({ items, date }: { items?: StackItem[]; date: string }) {
   const { t } = useApp()
+  // folded to one line on Today (drakwen: the Supplements tab has the full list); remembered on this device
+  const [folded, setFolded] = useState(() => typeof window !== 'undefined' && localStorage.getItem('on.suppFolded') === '1')
+  const fold = (v: boolean) => {
+    setFolded(v)
+    try {
+      localStorage.setItem('on.suppFolded', v ? '1' : '0')
+    } catch {}
+  }
   if (!items) return null
   const due = items.filter((i) => i.today.doses.length > 0)
   if (!due.length) return null
   const allTaken = due.every((i) => i.today.doses.every((d) => d.taken))
+  const doses = due.flatMap((i) => i.today.doses)
   // doses by time of day, so a morning stack can be taken in one tap
   const groups = [...due.flatMap((i) => i.today.doses.map((d) => ({ i, d }))).reduce((m, x) => m.set(x.d.time, [...(m.get(x.d.time) ?? []), x]), new Map<string, { i: StackItem; d: StackItem['today']['doses'][number] }[]>())].sort((a, b) => a[0].localeCompare(b[0]))
   async function takeAll(list: { i: StackItem; d: StackItem['today']['doses'][number] }[]) {
@@ -757,10 +774,14 @@ function SupplementsToday({ items, date }: { items?: StackItem[]; date: string }
   return (
     <>
       <div className="sec-t">
-        <span className="h-ic"><Icon name="pill" />{t('dash.supplementsToday')}</span>
+        <button type="button" className="h-ic press" aria-expanded={!folded} onClick={() => fold(!folded)}>
+          <Icon name="pill" />{t('dash.supplementsToday')}
+          <span className="num muted font-normal">{t('dash.suppCount', { taken: doses.filter((d) => d.taken).length, n: doses.length })}</span>
+          <Icon name={folded ? 'chevronRight' : 'chevronDown'} className="dim" />
+        </button>
         <Link href="/supplements" className="hit text-acc-ink">{t('common.more')}</Link>
       </div>
-      <section className="sect-b mb-3">
+      {!folded && <section className="sect-b mb-3">
         {groups.map(([time, list]) => {
           const open = list.filter((x) => !x.d.taken)
           return (
@@ -789,8 +810,8 @@ function SupplementsToday({ items, date }: { items?: StackItem[]; date: string }
             </Fragment>
           )
         })}
-      </section>
-      {allTaken && <p className="small muted mb-3">{t('dash.allTaken')}</p>}
+      </section>}
+      {allTaken && !folded && <p className="small muted mb-3">{t('dash.allTaken')}</p>}
     </>
   )
 }

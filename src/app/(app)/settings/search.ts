@@ -30,6 +30,7 @@ export const SETTINGS_INDEX: SettingsEntry[] = [
   ...page('general', 'settings.general', ['settings.language', 'offc.title', 'allergen.title', 'settings.units', 'settings.unitSystem', 'settings.energy', 'settings.dayStart']),
   ...page('look', 'look.title', ['settings.theme', 'look.accent', 'look.textSize', 'look.motion']),
   { href: '/settings/today', key: 'today.custom.title', page: 'look.title' },
+  { href: '/settings/today', key: 'ovs.compact', page: 'today.custom.title' },
   { href: '/settings/today', key: 'ovs.tiles', page: 'today.custom.title' },
   { href: '/settings/today', key: 'ovs.more', page: 'today.custom.title' },
   { href: '/settings/today', key: 'today.custom.card.pmeals', page: 'today.custom.title' },

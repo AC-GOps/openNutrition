@@ -490,6 +490,13 @@ textarea.field { min-height: 92px; resize: vertical; line-height: 1.42; }
 .ov-v { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2px; margin-top: 2px; white-space: nowrap; }
 .ov-v b { font-size: clamp(1.0625rem, calc(5.2vw * var(--text-k, 1)), 1.3125rem); font-weight: 700; letter-spacing: -0.02em; }
 .ov-v span { font-size: 0.8125rem; color: var(--label-2); }
+/* compact overview: the goals as rows next to the rings (label left, value right) */
+.ov-side { margin-top: 10px; display: grid; gap: 4px; }
+.ov-side .ov-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.ov-side .ov-stat dt { flex: 1 1 auto; }
+.ov-side .ov-v { margin-top: 0; flex: none; }
+.ov-side .ov-v b { font-size: 1rem; }
+.ov-side .ov-v span { font-size: 0.75rem; }
 .wk-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: -6px -4px 12px; }
 .wk-d { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0 7px; border-radius: 12px; cursor: pointer; transition: background var(--fast); }
 .wk-d:active { background: var(--surface); }

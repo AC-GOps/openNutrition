@@ -64,6 +64,10 @@ describe('saving', () => {
     expect(cleanOverview({ tiles: ['nope'] })).toBeNull()
     expect(cleanOverview({ tiles: ['water', 'fibre', 'water'] })).toEqual({ tiles: ['water', 'fibre'] })
     expect(cleanOverview({ tiles: [], more: ['iron', 'energy'] })).toEqual({ tiles: [], more: ['iron'] })
+    // compact keeps the value only when it is really true; false alone is the default again
+    expect(cleanOverview({ tiles: [], compact: true })).toEqual({ tiles: [], compact: true })
+    expect(cleanOverview({ tiles: [], compact: false })).toBeNull()
+    expect(cleanOverview({ tiles: [], compact: 'yes' })).toBeNull()
   })
   it('the account schema runs the same cleaning, and null goes back to the default', () => {
     const p = (overview: unknown) => updateMeSchema.parse({ settings: { overview } }).settings?.overview

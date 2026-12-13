@@ -11,6 +11,7 @@ Mostly fixes from your reports, better starting targets after a long review from
 - Plans changed? Tap the training or rest chip on Today to swap that one day; tap again and it follows the schedule. Works with fixed days and with openGym. (#91, idea and first version by @viswavishu, thanks!)
 - Add food shows what is left of the day (kcal, protein, carbs, fat) under the meal and date, so you no longer scroll back to the rings while logging. (Discord, thanks drakwen!)
 - Today's overview is yours: put up to 4 more tiles next to the rings (fibre, water, fat, sugars, sodium...), choose which nutrients open under More nutrients and in what order, and switch off the protein-meal dots (Settings, Look & Today, Today screen). Nothing changes until you do. (#100, thanks @Gitoffomalawn, and drakwen on Discord)
+- A compact overview: your goals sit next to the rings instead of under them, so Today starts a third shorter (Settings, Look & Today, Today screen). The supplements on Today fold to one line ("2 of 4") with a tap on their title, and stay folded. (Discord, thanks drakwen!)
 - Duplicate a recipe, from the recipe or from the Recipes list. (#86, thanks @Borgna02)
 - Supplement history rows have a one-tap repeat. (#88, thanks @Alex-Keyes)
 - Personal tokens can read what you pick: daily totals, the coach view (foods, notes, measurements, check-ins), or both. The summary API now has fibre per day and the fibre target. (Discord, thanks shaee5528!)

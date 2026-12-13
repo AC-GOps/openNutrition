@@ -20,10 +20,12 @@ export interface OverviewConf {
   tiles: OverviewTile[]
   /** absent = the usual list */
   more?: NutrientCode[]
+  /** the goals sit next to the rings instead of under them: the card is about a third shorter */
+  compact?: boolean
 }
 
 /** what may be stored: checked before use */
-export type StoredOverview = { tiles?: unknown; more?: unknown } | null | undefined
+export type StoredOverview = { tiles?: unknown; more?: unknown; compact?: unknown } | null | undefined
 
 const isTile = (id: unknown): id is OverviewTile => typeof id === 'string' && (OVERVIEW_TILES as readonly string[]).includes(id)
 /** a nutrient the list can show: any the app knows, except energy (the big number above it) */
@@ -56,7 +58,8 @@ export function cleanOverview(conf: StoredOverview): OverviewConf | null {
   const tiles = uniq(conf.tiles, isTile, MAX_TILES)
   const out: OverviewConf = { tiles }
   if (Array.isArray(conf.more)) out.more = uniq(conf.more, isMoreCode, MAX_MORE)
-  return !tiles.length && !out.more ? null : out
+  if (conf.compact === true) out.compact = true
+  return !tiles.length && !out.more && !out.compact ? null : out
 }
 
 /** Whether nothing is changed (then Reset has nothing to do). */
@@ -77,3 +80,6 @@ export function moveItem<T>(list: readonly T[], id: T, dir: -1 | 1): T[] {
  * columns and the rest flows into new rows, so a 375 px phone with large text never cuts a number.
  */
 export const overviewColumns = (n: number) => (n <= 3 ? Math.max(1, n) : 2)
+
+/** in the compact card: how many goals fit next to the rings; the rest go in the grid below */
+export const COMPACT_ROWS = 4

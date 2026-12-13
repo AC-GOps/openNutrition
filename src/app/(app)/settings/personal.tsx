@@ -246,11 +246,17 @@ function OverviewSettings() {
     return patch({ settings: { overview: clean } })
   }
   const setTile = (id: OverviewTile, on: boolean) => void save({ ...conf, tiles: on ? [...tiles, id] : tiles.filter((x) => x !== id), more: conf?.more })
-  const setMore = (list: NutrientCode[]) => void save({ tiles, more: list })
+  const setMore = (list: NutrientCode[]) => void save({ ...conf, tiles, more: list })
   const free = NUTRIENTS.filter((d) => isMoreCode(d.code) && !more.includes(d.code as NutrientCode))
 
   return (
     <>
+      <Section title={t('ovs.layout')} footer={t('ovs.compactHint')}>
+        <div className="lrow">
+          <span className="lrow-m"><span className="lrow-t">{t('ovs.compact')}</span></span>
+          <Switch checked={!!conf?.compact} onChange={(v) => void save({ ...conf, tiles, compact: v })} label={t('ovs.compact')} />
+        </div>
+      </Section>
       <Section title={t('ovs.tiles')} footer={t('ovs.tilesHint', { n: MAX_TILES })}>
         {OVERVIEW_TILES.map((id) => {
           const ring = rings.includes(id)
