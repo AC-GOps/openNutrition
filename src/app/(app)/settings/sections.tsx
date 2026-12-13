@@ -977,11 +977,21 @@ const EXPORTS: { path: string; title: MessageKey; tint: string }[] = [
   { path: '/api/v1/me/export?format=csv&kind=notes', title: 'settings.exportCsvNotes', tint: 'var(--green)' },
 ]
 
+/** What a personal token may read, as the server allows it (SELF_GRANTABLE_SCOPES). Daily totals is the default. */
+type TokenScope = 'summary:read' | 'coach:read'
+const TOKEN_SCOPES: { scope: TokenScope; title: MessageKey; sub: MessageKey }[] = [
+  { scope: 'summary:read', title: 'settings.scopeSummary', sub: 'settings.scopeSummarySub' },
+  { scope: 'coach:read', title: 'settings.scopeCoach', sub: 'settings.scopeCoachSub' },
+]
+
 function DataPage() {
   const { t, fmt } = useApp()
-  const tokens = useApi<{ items: { id: string; name: string; hint: string; createdAt: string; lastUsedAt: string | null }[] }>('/api/v1/me/tokens')
+  const tokens = useApi<{ items: { id: string; name: string; hint: string; createdAt: string; lastUsedAt: string | null; scopes: string[] }[] }>('/api/v1/me/tokens')
   const [tokOpen, setTokOpen] = useState(false)
   const [tokName, setTokName] = useState('openGym')
+  const [tokScopes, setTokScopes] = useState<TokenScope[]>(['summary:read'])
+  const toggleScope = (s: TokenScope, on: boolean) => setTokScopes((cur) => TOKEN_SCOPES.map((x) => x.scope).filter((x) => (x === s ? on : cur.includes(x))))
+  const scopeNames = (list: string[]) => TOKEN_SCOPES.filter((x) => list.includes(x.scope)).map((x) => t(x.title)).join(', ')
   const [newToken, setNewToken] = useState<string | null>(null)
   return (
     <>
@@ -1000,7 +1010,7 @@ function DataPage() {
         {tokens.data?.items.map((k) => (
           <div key={k.id} className="lrow">
             <span className="lrow-i" style={{ '--tint': 'var(--grey)' } as React.CSSProperties}><Icon name="key" /></span>
-            <span className="lrow-m"><span className="lrow-t">{k.name}</span><span className="lrow-s">…{k.hint} · {fmt.date(k.createdAt.slice(0, 10))}</span></span>
+            <span className="lrow-m"><span className="lrow-t">{k.name}</span><span className="lrow-s">…{k.hint} · {fmt.date(k.createdAt.slice(0, 10))}{k.scopes?.length ? ` · ${scopeNames(k.scopes)}` : ''}</span></span>
             <button className="btn danger xs" onClick={async () => {
               if (!window.confirm(t('settings.revokeConfirm', { name: k.name }))) return
               try {
@@ -1012,7 +1022,7 @@ function DataPage() {
             }}>{t('settings.revoke')}</button>
           </div>
         ))}
-        <button className="lrow tap acc" onClick={() => { setNewToken(null); setTokOpen(true) }}>
+        <button className="lrow tap acc" onClick={() => { setNewToken(null); setTokScopes(['summary:read']); setTokOpen(true) }}>
           <span className="lrow-i"><Icon name="plus" /></span>
           <span className="lrow-t">{t('settings.newToken')}</span>
         </button>
@@ -1029,10 +1039,23 @@ function DataPage() {
             <p className="small muted mb-3">{t('settings.tokensHint')}</p>
             <label className="lbl" htmlFor="tok-name">{t('settings.tokenName')}</label>
             <input id="tok-name" className="field on2 mb-3" value={tokName} onChange={(e) => setTokName(e.target.value)} />
-            <button className="btn primary" disabled={!tokName.trim()} onClick={async () => {
-              const r = await api<{ token: string }>('/api/v1/me/tokens', { body: { name: tokName.trim(), scopes: ['summary:read'] } })
-              setNewToken(r.token)
-              invalidate('/api/v1/me/tokens')
+            <span className="lbl">{t('settings.tokenScopes')}</span>
+            <div className="mb-3">
+              {TOKEN_SCOPES.map((x) => (
+                <div key={x.scope} className="lrow">
+                  <span className="lrow-m"><span className="lrow-t">{t(x.title)}</span><span className="lrow-s">{t(x.sub)}</span></span>
+                  <Switch checked={tokScopes.includes(x.scope)} onChange={(v) => toggleScope(x.scope, v)} label={t(x.title)} />
+                </div>
+              ))}
+            </div>
+            <button className="btn primary" disabled={!tokName.trim() || !tokScopes.length} onClick={async () => {
+              try {
+                const r = await api<{ token: string }>('/api/v1/me/tokens', { body: { name: tokName.trim(), scopes: tokScopes } })
+                setNewToken(r.token)
+                invalidate('/api/v1/me/tokens')
+              } catch (e) {
+                toast(errorText(e, t), true)
+              }
             }}>{t('settings.newToken')}</button>
           </>
         )}
