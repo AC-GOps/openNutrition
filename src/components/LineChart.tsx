@@ -29,6 +29,7 @@ export function LineChart({
   axes = true,
   goal = null,
   series = null,
+  rightAxis = null,
   formatValue,
   formatDate,
   monthName,
@@ -42,6 +43,7 @@ export function LineChart({
   axes?: boolean
   goal?: number | null
   series?: { points: ChartPoint[]; color: string; style?: 'dots' | 'line' }[] | null
+  rightAxis?: { points: ChartPoint[]; color: string; unit?: string; label?: string } | null
   formatValue: (v: number) => string
   formatDate: (iso: string) => string
   monthName: (m: number) => string
@@ -77,7 +79,7 @@ export function LineChart({
 
   if (!points || points.length === 0) return <div className="empty small">{empty}</div>
   const H = h
-  const P = { l: axes ? 34 : 8, r: 12, t: 10, b: axes ? 22 : 8 }
+  const P = { l: axes ? 34 : 8, r: rightAxis && axes ? 38 : 12, t: 10, b: axes ? 22 : 8 }
   const single = points.length === 1
   const pts = single ? [points[0], points[0]] : points
   const multi = Array.isArray(series) && series.length > 0
@@ -99,6 +101,14 @@ export function LineChart({
   const t1 = pts[pts.length - 1].t || t0 + 1
   const X = (t: number) => (t1 === t0 ? (P.l + W - P.r) / 2 : P.l + ((t - t0) / (t1 - t0)) * (W - P.l - P.r))
   const Y = (y: number) => P.t + (1 - (y - ymin) / (ymax - ymin)) * (H - P.t - P.b)
+  const rightValues = rightAxis?.points.map((p) => p.y) ?? []
+  let rightMin = rightValues.length ? Math.min(...rightValues) : 0
+  let rightMax = rightValues.length ? Math.max(...rightValues) : 1
+  if (rightMin === rightMax) { rightMin -= 1; rightMax += 1 }
+  const rightPad = (rightMax - rightMin) * 0.12
+  rightMin -= rightPad
+  rightMax += rightPad
+  const Y2 = (y: number) => P.t + (1 - (y - rightMin) / (rightMax - rightMin)) * (H - P.t - P.b)
 
   const grid: React.ReactNode[] = []
   if (axes) {
@@ -120,6 +130,13 @@ export function LineChart({
           <text x={P.l - 5} y={y + 3.5} textAnchor="end" fontSize="9.5" fill="var(--label-2)">{formatValue(v)}</text>
         </g>,
       )
+    }
+    if (rightAxis && rightValues.length) {
+      for (let i = 0; i <= 3; i++) {
+        const v = rightMin + ((rightMax - rightMin) * i) / 3
+        const y = Y2(v)
+        grid.push(<text key={'r' + i} x={W - 3} y={y + 3.5} textAnchor="end" fontSize="9.5" fill="var(--label-2)">{formatValue(v)}{rightAxis.unit ? ` ${rightAxis.unit}` : ''}</text>)
+      }
     }
     const d0 = new Date(t0)
     const d1 = new Date(t1)
@@ -218,6 +235,12 @@ export function LineChart({
               )}
             </>
           )}
+          {rightAxis && rightAxis.points.length > 0 && (
+            <g>
+              {rightAxis.points.length > 1 && <polyline points={rightAxis.points.map((p) => X(p.t).toFixed(1) + ',' + Y2(p.y).toFixed(1)).join(' ')} fill="none" stroke={rightAxis.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+              {rightAxis.points.map((p, i) => <circle key={i} cx={X(p.t)} cy={Y2(p.y)} r="2.8" fill={rightAxis.color} />)}
+            </g>
+          )}
           {hover && (
             <g>
               <line x1={hover.x} y1={P.t} x2={hover.x} y2={H - P.b} stroke="var(--label-3)" strokeWidth="1" strokeDasharray="3 3" />
@@ -236,6 +259,7 @@ export function LineChart({
             </g>
           )}
         </svg>
+        {rightAxis?.label && <div className="small muted mt-1 text-right">{rightAxis.label}{rightAxis.unit ? ` (${rightAxis.unit})` : ''}</div>}
         {hover && (
           <div className="ctip" ref={tipRef}>
             {multi ? (

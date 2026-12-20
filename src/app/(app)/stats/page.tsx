@@ -379,6 +379,41 @@ function WeightCard({ weights, goalInfo, user, short, monthName }: { weights: { 
     return days.map((d, i) => ({ date: d.date, kg: tw[i]! })).filter((p) => p.kg !== null)
   }, [weights])
   const trendBy = new Map(trendLine.map((p) => [p.date, p.kg]))
+  const [showReadings, setShowReadings] = useState(true)
+  const [showWaist, setShowWaist] = useState(false)
+  const measurements = useApi<{ items: { id: string; date: string; kind: string; value: number }[] }>(
+    `/api/v1/measurements?from=${addDays(localISO(), -365)}&to=${localISO()}`,
+  )
+  // Waist values are stored in cm; keep the right axis in cm regardless of the user's weight units.
+  const waistRows = (measurements.data?.items ?? [])
+    .filter((r) => r.kind === 'waist')
+    .filter((r) => !weights.length || (r.date >= weights[0].date && r.date <= weights[weights.length - 1].date))
+    .sort((a, b) => a.date.localeCompare(b.date))
+  const waistPoints: ChartPoint[] = waistRows.map((r) => ({ t: ms(r.date), y: r.value, d: r.date }))
+  const weightPoints: ChartPoint[] = weights.map((b) => ({
+    t: ms(b.date), y: fmt.weightValue(b.weightKg), d: b.date,
+    note: trendBy.has(b.date) ? `${fmt.num(fmt.weightValue(b.weightKg), 1)} ${fmt.weightUnit} · ${t('weight.trendShort')} ${fmt.num(fmt.weightValue(trendBy.get(b.date)!), 1)} ${fmt.weightUnit}` : `${fmt.num(fmt.weightValue(b.weightKg), 1)} ${fmt.weightUnit}`,
+  }))
+  const anchorDates = [...new Set([
+    ...weightPoints.map((p) => p.d!),
+    ...trendLine.map((p) => p.date),
+    ...(showWaist ? waistRows.map((r) => r.date) : []),
+  ])].sort()
+  const chartAnchors: ChartPoint[] = anchorDates.map((d) => {
+    const weight = weightPoints.find((p) => p.d === d)
+    const trend = trendBy.get(d)
+    const waist = showWaist ? waistRows.find((r) => r.date === d) : undefined
+    const details = [
+      weight ? `${fmt.num(weight.y, 1)} ${fmt.weightUnit}` : null,
+      trend !== undefined ? `${t('weight.trendShort')} ${fmt.num(fmt.weightValue(trend), 1)} ${fmt.weightUnit}` : null,
+      waist ? `Waist ${fmt.num(waist.value, 1)} cm` : null,
+    ].filter(Boolean).join(' · ')
+    return { t: ms(d), y: weight?.y ?? (trend !== undefined ? fmt.weightValue(trend) : 0), d, note: details }
+  })
+  const weightSeries = trendLine.length ? [
+    ...(showReadings ? [{ points: weightPoints, color: 'color-mix(in srgb, var(--acc) 45%, transparent)', style: 'dots' as const }] : []),
+    { points: trendLine.map((p) => ({ t: ms(p.date), y: fmt.weightValue(p.kg), d: p.date })), color: 'var(--acc)', style: 'line' as const },
+  ] : null
 
   async function save() {
     if (!w) return
@@ -414,12 +449,18 @@ function WeightCard({ weights, goalInfo, user, short, monthName }: { weights: { 
           </button>
         </div>
       </div>
+      <div className="flex flex-wrap gap-2 mb-2">
+        <button type="button" className={`btn sm ${showReadings ? 'primary' : ''}`} aria-pressed={showReadings} onClick={() => setShowReadings((v) => !v)}>
+          {t('insights.allWeighIns')}
+        </button>
+        <button type="button" className={`btn sm ${showWaist ? 'primary' : ''}`} aria-pressed={showWaist} onClick={() => setShowWaist((v) => !v)}>
+          {t('measure.waist')}
+        </button>
+      </div>
       <LineChart
-        points={weights.map((b) => ({ t: ms(b.date), y: fmt.weightValue(b.weightKg), d: b.date, note: trendBy.has(b.date) ? `${fmt.num(fmt.weightValue(b.weightKg), 1)} · ${t('weight.trendShort')} ${fmt.num(fmt.weightValue(trendBy.get(b.date)!), 1)} ${fmt.weightUnit}` : undefined }))}
-        series={weights.length > 1 ? [
-          { points: weights.map((b) => ({ t: ms(b.date), y: fmt.weightValue(b.weightKg), d: b.date })), color: 'color-mix(in srgb, var(--acc) 45%, transparent)', style: 'dots' },
-          { points: trendLine.map((p) => ({ t: ms(p.date), y: fmt.weightValue(p.kg), d: p.date })), color: 'var(--acc)', style: 'line' },
-        ] : null}
+        points={chartAnchors}
+        series={weightSeries}
+        rightAxis={showWaist && waistPoints.length ? { points: waistPoints, color: 'var(--teal)', unit: 'cm', label: t('measure.waist') } : null}
         h={160}
         unit={fmt.weightUnit}
         goal={target ? fmt.weightValue(target) : null}

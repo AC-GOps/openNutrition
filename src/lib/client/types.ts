@@ -23,6 +23,7 @@ export interface User {
     allergens?: string[]
     seenNews?: string
     accent?: string
+    foodLogStyle?: boolean
     today?: { order: string[]; hidden: string[] } | null
     /** lib/overviewLayout.ts */
     overview?: { tiles: string[]; more?: string[]; compact?: false } | null

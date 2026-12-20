@@ -70,6 +70,8 @@ export interface UserSettings {
   proteinNudge?: { enabled: boolean; time: string }
   /** the last "What's new" card dismissed */
   seenNews?: string
+  /** Use the alternate Food Log navigation and interface. Absent/false keeps the classic openNutrition look. */
+  foodLogStyle?: boolean
   /** accent colour, one of lib/accent.ts ACCENT_IDS; absent = lime */
   accent?: string
   /** Today's cards (lib/todayLayout.ts): the order and what is switched off; absent or null = the default */
