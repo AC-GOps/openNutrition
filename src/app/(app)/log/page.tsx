@@ -27,6 +27,7 @@ const isCalendarDate = (value: string | null): value is string => {
   const parsed = new Date(`${value}T00:00:00.000Z`)
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
+
 const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7))
 const NUTRIENTS = [
   { key: 'protein', label: 'Protein', unit: 'g', color: '#d33b62' },
@@ -61,11 +62,43 @@ export default function FoodLogPage() {
     return entry.unit.startsWith('serving') ? `${amount} ${t('common.serving')}` : `${amount} ${entry.unit}`
   }
 
+  async function logAgain(entry: Entry) {
+    const snapshot = entry.snapshot
+    await api('/api/v1/diary/entries', {
+      hint: { name: entry.name, nutrients: entry.nutrients },
+      body: {
+        date: entry.date,
+        mealSlot: entry.mealSlot,
+        amount: entry.amount,
+        unit: entry.unit,
+        sourceKind: 'copy',
+        estimated: entry.estimated,
+        ...(entry.recipeId ? { recipeId: entry.recipeId } : entry.foodId ? { foodId: entry.foodId } : {
+          snapshot: {
+            name: entry.name,
+            brand: entry.brand,
+            source: snapshot.source,
+            basisUnit: snapshot.basisUnit,
+            nutrients: snapshot.nutrients,
+            servings: snapshot.servings,
+            defaultServingId: snapshot.defaultServingId,
+            license: snapshot.license,
+            attribution: snapshot.attribution,
+          },
+        }),
+      },
+    })
+    invalidate('/api/v1/diary/', '/api/v1/analytics/')
+  }
+
   async function removeEntry(entry: Entry) {
     try {
       await api(`/api/v1/diary/entries/${entry.id}`, { method: 'DELETE' })
       invalidate('/api/v1/diary/', '/api/v1/analytics/')
-      toast(t('common.deleted'))
+      toast(t('common.deleted'), false, entry.pending ? undefined : {
+        label: t('common.undo'),
+        run: () => void logAgain(entry).catch((error) => toast(error instanceof Error ? error.message : String(error), true)),
+      })
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), true)
     }
@@ -148,13 +181,13 @@ export default function FoodLogPage() {
                   {' '}{meal.subtotal.totals.fat === undefined ? '—' : fmt.num(meal.subtotal.totals.fat, 0)}F
                 </span>
               ) : <span>{t('meal.empty')}</span>}
-              <Link href={`/add?date=${date}&meal=${meal.id}`} className="food-log-add-meal" aria-label={t('dash.addTo', { meal: meal.name })}><Icon name="plus" /></Link>
+              {user.settings.mealSlots.some((slot) => slot.id === meal.id) && <Link href={`/add?date=${date}&meal=${meal.id}`} className="food-log-add-meal" aria-label={t('dash.addTo', { meal: meal.name })}><Icon name="plus" /></Link>}
             </div>
           </div>
           {meal.entries.map((entry) => (
             <div className="food-log-entry" key={entry.id}>
-              <button className="food-log-entry-main" onClick={() => entry.pending ? toast(t('sync.pending')) : setEditing(entry)}>
-                <span className="food-log-entry-name">{entry.name}</span>
+              <button className={`food-log-entry-main${entry.pending ? ' opacity-70' : ''}`} onClick={() => entry.pending ? toast(t('sync.pending')) : setEditing(entry)}>
+                <span className="food-log-entry-name">{entry.pending && <span className="pending-dot me-1" title={t('sync.pending')}><Icon name="clock2" label={t('sync.pending')} /></span>}{entry.name}</span>
                 <span className="food-log-entry-detail">
                   <span className="food-log-entry-nutrition">
                     {entry.nutrients.energy === undefined ? '—' : fmt.energy(entry.nutrients.energy)}
