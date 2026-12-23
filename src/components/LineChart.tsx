@@ -29,7 +29,8 @@ export function LineChart({
   axes = true,
   goal = null,
   series = null,
-  rightAxis = null,
+  rightAxis,
+  legend = null,
   formatValue,
   formatDate,
   monthName,
@@ -43,7 +44,8 @@ export function LineChart({
   axes?: boolean
   goal?: number | null
   series?: { points: ChartPoint[]; color: string; style?: 'dots' | 'line' }[] | null
-  rightAxis?: { points: ChartPoint[]; color: string; unit?: string; label?: string } | null
+  rightAxis?: { points: ChartPoint[]; color?: string; unit?: string; formatValue: (v: number) => string } | null
+  legend?: { label: string; color: string; style?: 'dots' | 'line' }[] | null
   formatValue: (v: number) => string
   formatDate: (iso: string) => string
   monthName: (m: number) => string
@@ -79,11 +81,12 @@ export function LineChart({
 
   if (!points || points.length === 0) return <div className="empty small">{empty}</div>
   const H = h
-  const P = { l: axes ? 34 : 8, r: rightAxis && axes ? 38 : 12, t: 10, b: axes ? 22 : 8 }
+  const P = { l: axes ? 34 : 8, r: rightAxis ? 42 : 12, t: 10, b: axes ? 22 : 8 }
   const single = points.length === 1
   const pts = single ? [points[0], points[0]] : points
   const multi = Array.isArray(series) && series.length > 0
-  const ys = multi ? series!.flatMap((s) => s.points.map((p) => p.y)) : pts.map((p) => p.y)
+  const seriesYs = multi ? series!.flatMap((s) => s.points.map((p) => p.y)) : []
+  const ys = seriesYs.length ? seriesYs : pts.map((p) => p.y)
   let ymin = Math.min(...ys)
   let ymax = Math.max(...ys)
   if (goal != null && isFinite(goal)) {
@@ -108,7 +111,7 @@ export function LineChart({
   const rightPad = (rightMax - rightMin) * 0.12
   rightMin -= rightPad
   rightMax += rightPad
-  const Y2 = (y: number) => P.t + (1 - (y - rightMin) / (rightMax - rightMin)) * (H - P.t - P.b)
+  const YRight = (y: number) => P.t + (1 - (y - rightMin) / (rightMax - rightMin)) * (H - P.t - P.b)
 
   const grid: React.ReactNode[] = []
   if (axes) {
@@ -130,13 +133,6 @@ export function LineChart({
           <text x={P.l - 5} y={y + 3.5} textAnchor="end" fontSize="9.5" fill="var(--label-2)">{formatValue(v)}</text>
         </g>,
       )
-    }
-    if (rightAxis && rightValues.length) {
-      for (let i = 0; i <= 3; i++) {
-        const v = rightMin + ((rightMax - rightMin) * i) / 3
-        const y = Y2(v)
-        grid.push(<text key={'r' + i} x={W - 3} y={y + 3.5} textAnchor="end" fontSize="9.5" fill="var(--label-2)">{formatValue(v)}{rightAxis.unit ? ` ${rightAxis.unit}` : ''}</text>)
-      }
     }
     const d0 = new Date(t0)
     const d1 = new Date(t1)
@@ -164,6 +160,19 @@ export function LineChart({
         </g>,
       )
     })
+  }
+
+  if (axes && rightAxis && rightValues.length) {
+    const raw = (rightMax - rightMin) / 3
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)))
+    let step = 10 * pow
+    for (const m of [1, 2, 2.5, 5, 10]) if (raw <= m * pow) { step = m * pow; break }
+    for (let v0 = Math.ceil(rightMin / step) * step; v0 <= rightMax + 1e-9; v0 += step) {
+      const v = Math.round(v0 / step) * step || 0
+      const y = YRight(v)
+      grid.push(<text key={'ry' + v} x={W - P.r + 4} y={y + 3.5} textAnchor="start" fontSize="9.5" fill="var(--label-2)">{rightAxis.formatValue(v)}</text>)
+    }
+    grid.push(<text key="right-unit" x={W - P.r + 4} y={8} textAnchor="start" fontSize="8.5" fill="var(--label-2)">{rightAxis.unit ?? ''}</text>)
   }
 
   const line = (ps: ChartPoint[]) => ps.map((p) => X(p.t).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' ')
@@ -237,13 +246,15 @@ export function LineChart({
           )}
           {rightAxis && rightAxis.points.length > 0 && (
             <g>
-              {rightAxis.points.length > 1 && <polyline points={rightAxis.points.map((p) => X(p.t).toFixed(1) + ',' + Y2(p.y).toFixed(1)).join(' ')} fill="none" stroke={rightAxis.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
-              {rightAxis.points.map((p, i) => <circle key={i} cx={X(p.t)} cy={Y2(p.y)} r="2.8" fill={rightAxis.color} />)}
+              <line x1={W - P.r} y1={P.t} x2={W - P.r} y2={H - P.b} stroke="var(--sep-op)" strokeWidth="1" />
+              {rightAxis.points.length > 1 && <polyline points={rightAxis.points.map((p) => X(p.t).toFixed(1) + ',' + YRight(p.y).toFixed(1)).join(' ')} fill="none" stroke={rightAxis.color ?? 'var(--teal)'} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />}
+              {rightAxis.points.map((p, i) => <circle key={'rp' + i} cx={X(p.t)} cy={YRight(p.y)} r="2.5" fill={rightAxis.color ?? 'var(--teal)'} />)}
             </g>
           )}
           {hover && (
             <g>
               <line x1={hover.x} y1={P.t} x2={hover.x} y2={H - P.b} stroke="var(--label-3)" strokeWidth="1" strokeDasharray="3 3" />
+              {rightAxis?.points.filter((p) => p.t === hover.t).map((p, i) => <circle key={'rh' + i} cx={X(p.t)} cy={YRight(p.y)} r="4.5" fill={rightAxis.color ?? 'var(--teal)'} stroke="var(--bg)" strokeWidth="2" />)}
               {multi ? (
                 series!.map((s, k) =>
                   s.points
@@ -259,7 +270,6 @@ export function LineChart({
             </g>
           )}
         </svg>
-        {rightAxis?.label && <div className="small muted mt-1 text-right">{rightAxis.label}{rightAxis.unit ? ` (${rightAxis.unit})` : ''}</div>}
         {hover && (
           <div className="ctip" ref={tipRef}>
             {multi ? (
@@ -270,6 +280,20 @@ export function LineChart({
           </div>
         )}
       </div>
+      {legend && legend.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 px-1" aria-label="Chart legend">
+          {legend.map((item) => (
+            <div key={item.label} className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--label-2)' }}>
+              {item.style === 'dots' ? (
+                <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: item.color, display: 'inline-block' }} />
+              ) : (
+                <span aria-hidden="true" style={{ width: 16, height: 0, borderTop: `2.5px solid ${item.color}`, display: 'inline-block' }} />
+              )}
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

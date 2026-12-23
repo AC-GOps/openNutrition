@@ -70,16 +70,14 @@ export interface UserSettings {
   proteinNudge?: { enabled: boolean; time: string }
   /** the last "What's new" card dismissed */
   seenNews?: string
-  /** Use the alternate Food Log navigation and interface. Absent/false keeps the classic openNutrition look. */
-  foodLogStyle?: boolean
   /** accent colour, one of lib/accent.ts ACCENT_IDS; absent = lime */
   accent?: string
   /** Today's cards (lib/todayLayout.ts): the order and what is switched off; absent or null = the default */
   today?: { order: string[]; hidden: string[] } | null
   /** Today's overview card (lib/overviewLayout.ts): extra tiles and the "More nutrients" list; absent or null = the default */
   overview?: { tiles: string[]; more?: string[]; compact?: false } | null
-  /** Stats cards (lib/statsLayout.ts), like today */
-  stats?: { order: string[]; hidden: string[] } | null
+  /** Stats cards and body-weight chart options (lib/statsLayout.ts), like today */
+  stats?: { order: string[]; hidden: string[]; showScaleWeight?: boolean; showWaist?: boolean } | null
   /** Open Food Facts country (ISO code) a search can stay in */
   offCountry?: string | null
   /** saved meals on certain weekdays (lib/mealPlan.ts) */

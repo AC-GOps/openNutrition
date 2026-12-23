@@ -349,6 +349,14 @@ function WeightCard({ weights, goalInfo, user, short, monthName }: { weights: { 
   const [date, setDate] = useState(localISO())
   const target = goalInfo?.kg ?? null
   const fromOpenGym = goalInfo?.source === 'opengym'
+  const showScaleWeight = user.settings.stats?.showScaleWeight ?? true
+  const showWaist = user.settings.stats?.showWaist ?? true
+  const waistQuery = showWaist && weights.length
+    ? `/api/v1/measurements?from=${weights[0].date}&to=${weights[weights.length - 1].date}`
+    : null
+  const waistData = useApi<{ items: { id: string; date: string; kind: string; value: number }[] }>(waistQuery)
+  const waistRows = (waistData.data?.items ?? []).filter((r) => r.kind === 'waist').sort((a, b) => a.date.localeCompare(b.date))
+  const waistByDate = new Map(waistRows.map((r) => [r.date, r.value]))
   const [goal, setGoal] = useState<number | null>(target ? Math.round(fmt.weightValue(target) * 10) / 10 : null)
   const list = useApi<{ items: { id: string; date: string; weightKg: number; source?: string }[] }>(all ? `/api/v1/body-weights?from=${addDays(localISO(), -730)}&to=${localISO()}` : null)
   async function removeWeight(x: { id: string; date: string; weightKg: number }) {
@@ -370,7 +378,7 @@ function WeightCard({ weights, goalInfo, user, short, monthName }: { weights: { 
   // the trend always looks at six weeks, whatever range the charts show
   const recent = useApi<{ items: { date: string; weightKg: number }[] }>(`/api/v1/body-weights?from=${addDays(localISO(), -42)}&to=${localISO()}`)
   const trend = recent.data ? weightTrend(recent.data.items, target, localISO()) : null
-  // trend weight (smoothed like the expenditure maths does it) drawn as a line over the scale dots
+  // Trend weight (smoothed like the expenditure maths does it) is always drawn; scale dots are optional.
   const trendLine = useMemo(() => {
     if (weights.length < 2) return []
     const by = new Map(weights.map((w) => [w.date, { weightKg: w.weightKg }]))
@@ -379,41 +387,6 @@ function WeightCard({ weights, goalInfo, user, short, monthName }: { weights: { 
     return days.map((d, i) => ({ date: d.date, kg: tw[i]! })).filter((p) => p.kg !== null)
   }, [weights])
   const trendBy = new Map(trendLine.map((p) => [p.date, p.kg]))
-  const [showReadings, setShowReadings] = useState(true)
-  const [showWaist, setShowWaist] = useState(false)
-  const measurements = useApi<{ items: { id: string; date: string; kind: string; value: number }[] }>(
-    `/api/v1/measurements?from=${addDays(localISO(), -365)}&to=${localISO()}`,
-  )
-  // Waist values are stored in cm; keep the right axis in cm regardless of the user's weight units.
-  const waistRows = (measurements.data?.items ?? [])
-    .filter((r) => r.kind === 'waist')
-    .filter((r) => !weights.length || (r.date >= weights[0].date && r.date <= weights[weights.length - 1].date))
-    .sort((a, b) => a.date.localeCompare(b.date))
-  const waistPoints: ChartPoint[] = waistRows.map((r) => ({ t: ms(r.date), y: r.value, d: r.date }))
-  const weightPoints: ChartPoint[] = weights.map((b) => ({
-    t: ms(b.date), y: fmt.weightValue(b.weightKg), d: b.date,
-    note: trendBy.has(b.date) ? `${fmt.num(fmt.weightValue(b.weightKg), 1)} ${fmt.weightUnit} · ${t('weight.trendShort')} ${fmt.num(fmt.weightValue(trendBy.get(b.date)!), 1)} ${fmt.weightUnit}` : `${fmt.num(fmt.weightValue(b.weightKg), 1)} ${fmt.weightUnit}`,
-  }))
-  const anchorDates = [...new Set([
-    ...weightPoints.map((p) => p.d!),
-    ...trendLine.map((p) => p.date),
-    ...(showWaist ? waistRows.map((r) => r.date) : []),
-  ])].sort()
-  const chartAnchors: ChartPoint[] = anchorDates.map((d) => {
-    const weight = weightPoints.find((p) => p.d === d)
-    const trend = trendBy.get(d)
-    const waist = showWaist ? waistRows.find((r) => r.date === d) : undefined
-    const details = [
-      weight ? `${fmt.num(weight.y, 1)} ${fmt.weightUnit}` : null,
-      trend !== undefined ? `${t('weight.trendShort')} ${fmt.num(fmt.weightValue(trend), 1)} ${fmt.weightUnit}` : null,
-      waist ? `Waist ${fmt.num(waist.value, 1)} cm` : null,
-    ].filter(Boolean).join(' · ')
-    return { t: ms(d), y: weight?.y ?? (trend !== undefined ? fmt.weightValue(trend) : 0), d, note: details }
-  })
-  const weightSeries = trendLine.length ? [
-    ...(showReadings ? [{ points: weightPoints, color: 'color-mix(in srgb, var(--acc) 45%, transparent)', style: 'dots' as const }] : []),
-    { points: trendLine.map((p) => ({ t: ms(p.date), y: fmt.weightValue(p.kg), d: p.date })), color: 'var(--acc)', style: 'line' as const },
-  ] : null
 
   async function save() {
     if (!w) return
@@ -449,18 +422,22 @@ function WeightCard({ weights, goalInfo, user, short, monthName }: { weights: { 
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 mb-2">
-        <button type="button" className={`btn sm ${showReadings ? 'primary' : ''}`} aria-pressed={showReadings} onClick={() => setShowReadings((v) => !v)}>
-          {t('insights.allWeighIns')}
-        </button>
-        <button type="button" className={`btn sm ${showWaist ? 'primary' : ''}`} aria-pressed={showWaist} onClick={() => setShowWaist((v) => !v)}>
-          {t('measure.waist')}
-        </button>
-      </div>
       <LineChart
-        points={chartAnchors}
-        series={weightSeries}
-        rightAxis={showWaist && waistPoints.length ? { points: waistPoints, color: 'var(--teal)', unit: 'cm', label: t('measure.waist') } : null}
+        points={weights.map((b) => {
+          const trendNote = trendBy.has(b.date) ? `${showScaleWeight ? `${fmt.num(fmt.weightValue(b.weightKg), 1)} · ` : ''}${t('weight.trendShort')} ${fmt.num(fmt.weightValue(trendBy.get(b.date)!), 1)} ${fmt.weightUnit}` : undefined
+          const waistNote = waistByDate.has(b.date) ? `${t('measure.waist')} ${fmt.num(waistByDate.get(b.date)!, 1)} cm` : undefined
+          return { t: ms(b.date), y: fmt.weightValue(b.weightKg), d: b.date, note: [trendNote, waistNote].filter(Boolean).join(' · ') || undefined }
+        })}
+        series={weights.length > 1 ? [
+          ...(showScaleWeight ? [{ points: weights.map((b) => ({ t: ms(b.date), y: fmt.weightValue(b.weightKg), d: b.date })), color: 'color-mix(in srgb, var(--acc) 45%, transparent)', style: 'dots' as const }] : []),
+          { points: trendLine.map((p) => ({ t: ms(p.date), y: fmt.weightValue(p.kg), d: p.date })), color: 'var(--acc)', style: 'line' as const },
+        ] : showScaleWeight ? null : [{ points: [], color: 'var(--acc)', style: 'line' as const }]}
+        rightAxis={showWaist && waistRows.length ? { points: waistRows.map((r) => ({ t: ms(r.date), y: r.value, d: r.date })), color: 'var(--teal)', unit: 'cm', formatValue: (v) => fmt.num(v, 0) } : null}
+        legend={[
+          ...(showScaleWeight ? [{ label: 'Scale weight', color: 'color-mix(in srgb, var(--acc) 45%, transparent)', style: 'dots' as const }] : []),
+          ...(trendLine.length ? [{ label: 'Trend weight', color: 'var(--acc)', style: 'line' as const }] : []),
+          ...(showWaist && waistRows.length ? [{ label: 'Waist (cm)', color: 'var(--teal)', style: 'line' as const }] : []),
+        ]}
         h={160}
         unit={fmt.weightUnit}
         goal={target ? fmt.weightValue(target) : null}

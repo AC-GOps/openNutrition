@@ -102,11 +102,11 @@ export default function FoodLogPage() {
       </section>
 
       <section className="food-log-summary card">
-        <div className="food-log-metric-grid">
-          <div className="food-log-metric">
-            <div className="food-log-metric-line">
-              <span className="food-log-nutrient-label" aria-label="Calories" title="Calories"><Icon name={nutrientIcon('energy')} /></span>
-              <strong>{energy === undefined ? '—' : fmt.energyNum(energy)} <small>/ {energyGoal === undefined ? '—' : fmt.energyNum(energyGoal)}</small></strong>
+        <div className="food-log-metric-grid" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+          <div className="food-log-metric" style={{ minWidth: 0 }}>
+            <div className="food-log-metric-line" style={{ minWidth: 0, gap: "3px" }}>
+              <span className="food-log-nutrient-label" aria-label="Calories" title="Calories" style={{ flex: "0 0 auto" }}><Icon name={nutrientIcon('energy')} /></span>
+              <strong style={{ minWidth: 0, fontSize: "clamp(0.62rem, 2.4vw, 0.82rem)", lineHeight: 1.15, whiteSpace: "nowrap", letterSpacing: "-0.035em" }}>{energy === undefined ? '—' : fmt.energyNum(energy)} <small style={{ fontSize: "0.82em" }}>/ {energyGoal === undefined ? '—' : fmt.energyNum(energyGoal)}</small></strong>
             </div>
             <div className="food-log-nutrient-track"><i style={{ width: `${energyGoal && energy !== undefined ? Math.min(100, Math.max(0, energy / energyGoal * 100)) : 0}%`, background: '#264d9b' }} /></div>
           </div>
@@ -114,8 +114,8 @@ export default function FoodLogPage() {
             const value = totals?.[n.key]
             const goal = targets?.[n.key]
             const pct = value !== undefined && goal ? Math.min(100, Math.max(0, value / goal * 100)) : 0
-            return <div className="food-log-metric" key={n.key}>
-              <div className="food-log-metric-line">
+            return <div className="food-log-metric" key={n.key} style={{ minWidth: 0 }}>
+              <div className="food-log-metric-line" style={{ minWidth: 0, gap: "3px" }}>
                 <span className="food-log-nutrient-label" aria-label={n.label} title={n.label}><Icon name={nutrientIcon(n.key)} /></span>
                 <strong>{value === undefined ? '—' : fmt.num(value, 0)} <small>/ {goal === undefined ? '—' : fmt.num(goal, 0)}</small></strong>
               </div>

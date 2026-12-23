@@ -199,8 +199,6 @@ export const updateMeSchema = z.object({
       nutrientRefs: z.partialRecord(z.enum(DRI_CODES as [NutrientCode, ...NutrientCode[]]), z.number().positive().max(100000)).optional(),
       allergens: z.array(z.enum(ALLERGENS)).max(14).optional(),
       seenNews: z.string().max(20).optional(),
-      /** alternate Food Log navigation; absent/false keeps the classic interface */
-      foodLogStyle: z.boolean().optional(),
       /** the accent colour (lib/accent.ts) */
       accent: z.enum(ACCENT_IDS).optional(),
       /** Today's cards: order and what is switched off; unknown ids are dropped, null goes back to the default */
@@ -217,7 +215,7 @@ export const updateMeSchema = z.object({
         .optional(),
       /** Stats cards (#47): same shape and rules as today */
       stats: z
-        .object({ order: z.array(z.string().max(24)).max(24), hidden: z.array(z.string().max(24)).max(24) })
+        .object({ order: z.array(z.string().max(24)).max(24), hidden: z.array(z.string().max(24)).max(24), showScaleWeight: z.boolean().optional(), showWaist: z.boolean().optional() })
         .transform((v) => cleanStats(v))
         .nullable()
         .optional(),

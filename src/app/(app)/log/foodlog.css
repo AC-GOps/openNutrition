@@ -206,6 +206,14 @@
   font-size: .72rem !important;
   line-height: 1.2 !important;
 }
+
+@media (max-width: 560px) {
+  .food-log-summary .food-log-nutrient-label,
+  .food-log-summary .food-log-metric strong,
+  .food-log-summary .food-log-metric strong small {
+    font-size: .60rem !important;
+  }
+}
 .food-log-summary .food-log-nutrient-label {
   font-weight: 600;
 }
