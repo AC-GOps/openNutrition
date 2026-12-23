@@ -50,7 +50,7 @@
 .food-log-day.is-selected { color:var(--acc-ink); background:var(--acc-soft); }
 .food-log-day-name { font-size:.66rem; font-weight:650; text-transform:uppercase; }
 .food-log-day-number { display:grid; place-items:center; width:29px; height:29px; border-radius:50%; font-size:.88rem; font-weight:700; color:var(--fg); font-variant-numeric:tabular-nums; }
-.food-log-day.is-selected .food-log-day-number { background:var(--acc); color:white; }
+.food-log-day.is-selected .food-log-day-number { background:var(--acc); color:var(--on-acc); }
 .food-log-day.is-today:not(.is-selected) .food-log-day-number { outline:1.5px solid var(--acc); outline-offset:-2px; }
 .food-log-day-track { width:80%; height:3px; border-radius:9px; overflow:hidden; background:var(--line); }
 .food-log-day-track i { display:block; height:100%; border-radius:inherit; background:var(--acc); }

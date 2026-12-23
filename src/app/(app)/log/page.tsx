@@ -22,6 +22,11 @@ type WeeklyDay = {
   partial: string[]
 }
 
+const isCalendarDate = (value: string | null): value is string => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00.000Z`)
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
 const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7))
 const NUTRIENTS = [
   { key: 'protein', label: 'Protein', unit: 'g', color: '#d33b62' },
@@ -36,7 +41,7 @@ export default function FoodLogPage() {
   const params = useSearchParams()
   const today = localISO()
   const requestedDate = params.get('date')
-  const date = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : today
+  const date = isCalendarDate(requestedDate) ? requestedDate : today
   const weekStart = mondayOf(date)
   const weekEnd = addDays(weekStart, 6)
   const day = useApi<Day>(`/api/v1/diary/${date}`)
@@ -110,7 +115,7 @@ export default function FoodLogPage() {
             </div>
             <div className="food-log-nutrient-track"><i style={{ width: `${energyGoal && energy !== undefined ? Math.min(100, Math.max(0, energy / energyGoal * 100)) : 0}%`, background: '#264d9b' }} /></div>
           </div>
-          {NUTRIENTS.map((n, index) => {
+          {NUTRIENTS.map((n) => {
             const value = totals?.[n.key]
             const goal = targets?.[n.key]
             const pct = value !== undefined && goal ? Math.min(100, Math.max(0, value / goal * 100)) : 0
@@ -152,7 +157,7 @@ export default function FoodLogPage() {
                 <span className="food-log-entry-name">{entry.name}</span>
                 <span className="food-log-entry-detail">
                   <span className="food-log-entry-nutrition">
-                    {entry.nutrients.energy === undefined ? '—' : fmt.energyNum(entry.nutrients.energy)} cal
+                    {entry.nutrients.energy === undefined ? '—' : fmt.energy(entry.nutrients.energy)}
                     <span className="food-log-entry-separator">|</span>
                     {entry.nutrients.protein === undefined ? '—' : fmt.num(entry.nutrients.protein, 0)}P
                     {' '}{entry.nutrients.carbohydrate === undefined ? '—' : fmt.num(entry.nutrients.carbohydrate, 0)}C
