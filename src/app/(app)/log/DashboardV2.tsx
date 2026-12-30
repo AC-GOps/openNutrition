@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { useApp } from '@/components/AppProvider'
 import { Header, Segmented, Skeleton } from '@/components/ui'

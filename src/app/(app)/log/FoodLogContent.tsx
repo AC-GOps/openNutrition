@@ -115,7 +115,7 @@ export function FoodLogContent({ embedded = false }: { embedded?: boolean }) {
             </div>
             <div className="food-log-nutrient-track"><i style={{ width: `${energyGoal && energy !== undefined ? Math.min(100, Math.max(0, energy / energyGoal * 100)) : 0}%`, background: '#264d9b' }} /></div>
           </div>
-          {NUTRIENTS.map((n, index) => {
+          {NUTRIENTS.map((n) => {
             const value = totals?.[n.key]
             const goal = targets?.[n.key]
             const pct = value !== undefined && goal ? Math.min(100, Math.max(0, value / goal * 100)) : 0
