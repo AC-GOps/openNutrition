@@ -82,6 +82,8 @@ const en = {
 
   'tab.today': 'Today',
   'tab.insights': 'Stats',
+  'tab.dashboard': 'Dashboard',
+  'tab.strategy': 'Strategy',
   'tab.add': 'Track',
   'tab.supplements': 'Supplements',
   'tab.foodLog': 'Food Log',

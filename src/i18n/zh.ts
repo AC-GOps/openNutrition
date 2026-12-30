@@ -84,6 +84,8 @@ const zh: Record<MessageKey, string> = {
 
   'tab.today': '今天',
   'tab.insights': '统计',
+  'tab.dashboard': '仪表盘',
+  'tab.strategy': '策略',
   'tab.add': '记录',
   'tab.supplements': '补充剂',
   'tab.foodLog': '饮食记录',

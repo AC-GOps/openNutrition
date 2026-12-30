@@ -82,6 +82,8 @@ const zhHant: Record<MessageKey, string> = {
   'common.loadMore': '載入更多',
   'tab.today': '今天',
   'tab.insights': '統計',
+  'tab.dashboard': '儀表板',
+  'tab.strategy': '策略',
   'tab.add': '記錄',
   'tab.supplements': '補充品',
   'tab.foodLog': '飲食紀錄',

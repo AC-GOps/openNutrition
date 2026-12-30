@@ -54,18 +54,14 @@ export function LookPage() {
       </Section>
 
       <Section title={t('look.interface')} footer={t('look.interfaceHint')}>
-        <div className="lrow">
-          <span className="lrow-i" style={{ '--tint': 'var(--orange)' } as React.CSSProperties}><Icon name="utensils" /></span>
-          <span className="lrow-m">
-            <span className="lrow-t">{t('look.foodLogStyle')}</span>
-            <span className="lrow-s">{user.settings.foodLogStyle ? t('look.foodLogStyleActive') : t('look.classicStyleActive')}</span>
-          </span>
-          <Switch
-            checked={!!user.settings.foodLogStyle}
-            onChange={(value) => void patch({ settings: { foodLogStyle: value } })}
-            label={t('look.foodLogStyle')}
-          />
-        </div>
+        <SettingsLink
+          id="foodlog"
+          value={
+            (user.settings.interfaceProfile?.enabled ?? user.settings.foodLogStyle)
+              ? 'Enabled · Configure'
+              : 'Optional · Configure'
+          }
+        />
       </Section>
 
       <Section title={t('look.accent')} footer={t('look.accentHint')}>

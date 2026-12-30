@@ -84,6 +84,8 @@ const vi: Record<MessageKey, string> = {
 
   'tab.today': 'Hôm nay',
   'tab.insights': 'Thống kê',
+  'tab.dashboard': 'Bảng điều khiển',
+  'tab.strategy': 'Chiến lược',
   'tab.add': 'Ghi',
   'tab.supplements': 'Bổ sung',
   'tab.foodLog': 'Nhật ký thực phẩm',

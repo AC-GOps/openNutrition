@@ -50,7 +50,7 @@
 .food-log-day.is-selected { color:var(--acc-ink); background:var(--acc-soft); }
 .food-log-day-name { font-size:.66rem; font-weight:650; text-transform:uppercase; }
 .food-log-day-number { display:grid; place-items:center; width:29px; height:29px; border-radius:50%; font-size:.88rem; font-weight:700; color:var(--fg); font-variant-numeric:tabular-nums; }
-.food-log-day.is-selected .food-log-day-number { background:var(--acc); color:var(--on-acc); }
+.food-log-day.is-selected .food-log-day-number { background:var(--acc); color:white; }
 .food-log-day.is-today:not(.is-selected) .food-log-day-number { outline:1.5px solid var(--acc); outline-offset:-2px; }
 .food-log-day-track { width:80%; height:3px; border-radius:9px; overflow:hidden; background:var(--line); }
 .food-log-day-track i { display:block; height:100%; border-radius:inherit; background:var(--acc); }
@@ -206,14 +206,6 @@
   font-size: .72rem !important;
   line-height: 1.2 !important;
 }
-
-@media (max-width: 560px) {
-  .food-log-summary .food-log-nutrient-label,
-  .food-log-summary .food-log-metric strong,
-  .food-log-summary .food-log-metric strong small {
-    font-size: .60rem !important;
-  }
-}
 .food-log-summary .food-log-nutrient-label {
   font-weight: 600;
 }
@@ -351,5 +343,47 @@
     top: 60px;
     padding-top: 9px;
     padding-bottom: 9px;
+  }
+}
+
+
+/* Nutrient icons and fibre values in Food Log rows. */
+.food-log-macro-value {
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  white-space:nowrap;
+}
+.food-search-nutrient svg,
+.food-log-macro-value svg {
+  width:11px;
+  height:11px;
+  flex:none;
+}
+.food-log-macro-value { gap:2px; }
+.food-log-entry-nutrition .food-log-macro-value { margin-left:3px; }
+@media (max-width:560px) {
+  .food-log-macro-value svg { width:10px; height:10px; }
+}
+
+/* Food Log mobile macro ribbon: override the later unified-typography rule. */
+@media (max-width: 560px) {
+  .food-log-summary .food-log-nutrient-label {
+    font-size: clamp(.54rem, 1.9vw, .64rem) !important;
+    line-height: 1.15 !important;
+  }
+  .food-log-summary .food-log-metric strong,
+  .food-log-summary .food-log-metric strong small {
+    font-size: clamp(.56rem, 2vw, .66rem) !important;
+    line-height: 1.15 !important;
+  }
+}
+@media (max-width: 390px) {
+  .food-log-summary .food-log-nutrient-label {
+    font-size: .52rem !important;
+  }
+  .food-log-summary .food-log-metric strong,
+  .food-log-summary .food-log-metric strong small {
+    font-size: .55rem !important;
   }
 }

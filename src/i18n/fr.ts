@@ -83,6 +83,8 @@ const fr: Record<MessageKey, string> = {
 
   'tab.today': "Aujourd'hui",
   'tab.insights': 'Stats',
+  'tab.dashboard': 'Tableau',
+  'tab.strategy': 'Stratégie',
   'tab.add': 'Suivre',
   'tab.supplements': 'Compléments',
   'tab.foodLog': 'Journal alimentaire',
