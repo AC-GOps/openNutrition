@@ -54,6 +54,7 @@ export default function CheckInPage() {
   const { t, fmt, user, setUser } = useApp()
   const pathname = usePathname()
   const strategyMode = pathname.startsWith('/strategy') || pathname.startsWith('/log/weekly')
+  const foodLogEnabled = user.settings.interfaceProfile?.enabled ?? user.settings.foodLogStyle
   const today = localISO()
   const r = useApi<CheckInState>(`/api/v1/checkin?date=${today}`)
   const [busy, setBusy] = useState(false)
@@ -102,7 +103,7 @@ export default function CheckInPage() {
 
   return (
     <>
-      <Header title={strategyMode ? t('tab.strategy') : t('checkin.title')} back={{ label: t('tab.insights'), to: strategyMode ? '/log/dashboard' : '/dashboard' }} />
+      <Header title={strategyMode ? t('tab.strategy') : t('checkin.title')} back={{ label: t('tab.insights'), to: strategyMode ? '/log/dashboard' : foodLogEnabled ? '/log/dashboard' : '/stats' }} />
       {strategyMode && (
         <div className="mb-3">
           <Segmented
